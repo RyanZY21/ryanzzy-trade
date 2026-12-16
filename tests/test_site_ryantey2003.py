@@ -167,13 +167,14 @@ class TradeSiteTest(unittest.TestCase):
         t = p.locator("#view").inner_text()
         self.assertIn("出口到印度的企业", t); self.assertIn("印度组件 ALMM 测试政策", t); self.assertIn("组件出口 · 印度（测试）", t)
         p.goto(self.srv.url + "#/c/NLD")
-        self.assertIn("中国各产品出口到荷兰", p.locator("#view").inner_text())
+        self.assertIn("中国出口到荷兰，按品目", p.locator("#view").inner_text())
         p.goto(self.srv.url + "#/co/jinko")
         t = p.locator("#view").inner_text()
         self.assertIn("晶科能源", t); self.assertIn("组件 → 印度", t)
         self.assertEqual(p.locator('#view a[href="https://ryanzy21.github.io/ryanzzy-research/#/f/c/688223"]').count(), 1)
         p.goto(self.srv.url + "#/co")
         self.assertIn("隆基绿能", p.locator("#view").inner_text())
+        self.assertIn("光伏合计", p.locator(".rz2003-tl-cmp thead").inner_text())
         p.goto(self.srv.url + "#/c")
         self.assertIn("荷兰", p.locator("#view").inner_text())
 
@@ -186,6 +187,26 @@ class TradeSiteTest(unittest.TestCase):
         p2 = self.page(); self.unlock(p2)   # a password unlock leaves the tab's copy for the next library
         self.assertIn("testkid00001", p2.evaluate("sessionStorage.getItem('rz2003-session-key')"))
         self.assertIsNone(p2.evaluate("localStorage.getItem('rz2003-research-key')"))
+
+    def test_grouped_by_chain_and_sub_items(self):
+        p = self.page(); self.unlock(p, "#/c/NLD")
+        grp = p.locator(".rz2003-tl-grp").first.inner_text()
+        for t in ("光伏", "组件", "锂", "锂盐", "碳酸锂"):
+            self.assertIn(t, grp)
+        self.assertLess(grp.index("光伏"), grp.index("组件")); self.assertLess(grp.index("锂盐"), grp.index("碳酸锂"))
+        p.goto(self.srv.url + "#/c")
+        head = p.locator(".rz2003-tl-cmp thead").inner_text()
+        self.assertIn("光伏合计", head); self.assertIn("锂合计", head); self.assertNotIn("碳酸锂", head)
+        p.click('.rz2003-subnav a:has-text("锂")')
+        p.wait_for_function("location.hash.includes('ch=li')")
+        head = p.locator(".rz2003-tl-cmp thead").inner_text()
+        self.assertIn("碳酸锂", head); self.assertNotIn("组件", head)
+        p.goto(self.srv.url + "#/c?s=module")
+        self.assertIn("组件 ▼", p.locator(".rz2003-tl-cmp thead").inner_text())
+        p.goto(self.srv.url + "#/p/lithium")
+        self.assertIn("分子项", p.locator("#view").inner_text())
+        p.goto(self.srv.url + "#/co/jinko")
+        self.assertIn("光伏", p.locator(".rz2003-tl-grp").inner_text())
 
     def test_month_parameter(self):
         p = self.page(); self.unlock(p, "#/p/module?m=2025-04")
