@@ -28,19 +28,22 @@ PASSWORD = "test-Password-2026"
 b64 = lambda x: base64.b64encode(x).decode()
 
 
-def make_data(folder):
+def make_data(folder, sub="data", key_sub=None, tweak=None):
     raw, salt, wrap_iv = os.urandom(32), os.urandom(16), os.urandom(12)
     kek = hashlib.pbkdf2_hmac("sha256", PASSWORD.encode(), salt, 600000, 32)
     key = {"generator": RT2003 + "-research-site", "v": 1, "kid": "testkid00001", "kdf": "PBKDF2-SHA256", "iter": 600000,
            "salt": b64(salt), "wrapIv": b64(wrap_iv), "wrapped": b64(AESGCM(kek).encrypt(wrap_iv, raw, None))}
-    os.makedirs(os.path.join(folder, "data"), exist_ok=True)
-    with open(os.path.join(folder, "data", "key_" + RT2003 + ".json"), "w") as f:
+    os.makedirs(os.path.join(folder, sub), exist_ok=True)
+    os.makedirs(os.path.join(folder, key_sub or sub), exist_ok=True)
+    with open(os.path.join(folder, key_sub or sub, "key_" + RT2003 + ".json"), "w") as f:
         json.dump(key, f)
     for src, dst in (("lib_", "lib_"), ("trade-tendata_", "page_trade-tendata_"), ("trade-gtt_", "page_trade-gtt_")):
         with open(os.path.join(FX, src + RT2003 + ".json"), "rb") as f:
             body = f.read()
+        if tweak and src == "lib_":
+            body = tweak(body)
         iv = os.urandom(12)
-        with open(os.path.join(folder, "data", dst + RT2003 + ".enc"), "w") as f:
+        with open(os.path.join(folder, sub, dst + RT2003 + ".enc"), "w") as f:
             json.dump({"generator": RT2003 + "-trade-lib", "v": 1, "kid": key["kid"], "iv": b64(iv), "ct": b64(AESGCM(raw).encrypt(iv, gzip.compress(body), None))}, f)
     return raw
 
@@ -217,6 +220,21 @@ class TradeSiteTest(unittest.TestCase):
         self.assertIn("分子项", p.locator("#view").inner_text())
         p.goto(self.srv.url + "#/co/jinko")
         self.assertIn("光伏", p.locator(".rz2003-tl-grp").inner_text())
+
+    def test_reads_data_from_the_knowledge_repository(self):
+        """the hourly sync writes the trade data under /ryanzzy-research/data/trade/; that copy wins over this repo's data/"""
+        tmp = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, tmp)
+        site = os.path.join(tmp, "ryanzzy-trade"); os.makedirs(site)
+        shutil.copy(os.path.join(ROOT, "index.html"), site); shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(site, "assets"))
+        make_data(site)                                                   # own data/, another key: must not be used
+        mark = lambda b: b.replace('"updated":"2025-06"'.encode(), '"updated":"2099-01"'.encode())
+        make_data(tmp, sub="ryanzzy-research/data/trade", key_sub="ryanzzy-research/data", tweak=mark)
+        srv = Server(tmp); self.addCleanup(srv.close)
+        url = srv.url.replace("/index.html", "/ryanzzy-trade/index.html")
+        p = self.page(); p.goto(url); p.fill("#pw", PASSWORD); p.click("#goBtn")
+        p.wait_for_selector("#app:not([hidden])", timeout=30000)
+        self.assertIn("2099-01", p.locator("#synced").inner_text())
+        p.goto(url + "#/x/gtt"); p.wait_for_selector("#ti-kpis .kpi", timeout=20000)
 
     def test_month_parameter(self):
         p = self.page(); self.unlock(p, "#/p/module?m=2025-04")

@@ -19,7 +19,7 @@
 | `tests/test_site_ryantey2003.py` | 浏览器测试，用 `tests/fixtures_ryantey2003/` 的假数据和测试密码，不碰 `data/` |
 | `.github/workflows/site-test_ryantey2003.yml` | 每次推送自动跑测试 |
 
-`data/` 由同步写入，**不要手改**。开工前先 `git pull`。
+**数据在哪**（2026-12-16 改）：每小时同步只能推知识库仓库，所以贸易数据写在 `ryanzzy-research` 的 `data/trade/`（`lib_ryantey2003.enc`、`page_trade-*.enc`），钥匙文件用知识库的 `data/key_ryantey2003.json`。页面打开时先探 `../ryanzzy-research/data/trade/`（`BASE_READY`），有就用它；没有才用本仓库的 `data/`（上线当天手工生成的一版，不再更新）。测试 `test_reads_data_from_the_knowledge_repository`。开工前先 `git pull`。
 
 ## 必须遵守
 

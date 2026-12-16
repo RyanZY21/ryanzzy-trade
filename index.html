@@ -144,64 +144,74 @@ a{color:var(--blue)}
 .rz2003-ti-tip b{font-weight:650}
 .rz2003-ti-tip .r{display:flex;justify-content:space-between;gap:.9rem}
 @media (max-width:720px){.rz2003-ti .fg input{width:9rem}.rz2003-ti .kpi{padding-left:0;border-left:0}}
-/* ryantey2003 · 成本拆解: the stage strip, the cost tree (root left, items to the right, like SMM's 成本计价模型), detail, calculator */
-.ct-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.1rem;margin:1rem 0 1.1rem;font-size:.9rem;color:var(--ink-2)}
-.ct-bar select{font:inherit;padding:.3rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
-.ct-seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+/* ryantey2003 · 成本拆解: one cascade read top to bottom (组件 → 电池片 → 硅片), slices sized by share and tinted by change,
+   the time slider and the price sliders beside it; everything is repainted in place so widths and tints slide */
+:root{--ct-n:light-dark(#E3E8F0,#22334F);--ct-link:light-dark(#D5E2F5,#1C3157)}
+.ct-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.1rem;margin:1rem 0 1.3rem;font-size:.9rem;color:var(--ink-2)}
+.ct-seg{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ct-seg .lab{padding:0 .6rem;font-size:.8rem;color:var(--ink-3)}
 .ct-seg a,.ct-seg button{padding:.32rem .75rem;font:inherit;font-size:.86rem;color:var(--ink-2);background:var(--surface);border:0;border-left:1px solid var(--line);text-decoration:none;cursor:pointer}
-.ct-seg > :first-child{border-left:0}
+.ct-seg > a:first-child{border-left:0}
 .ct-seg [aria-current="true"],.ct-seg [aria-pressed="true"]{background:var(--blue-soft);color:var(--blue);font-weight:600}
-.ct-asof{font-size:.82rem;color:var(--ink-3)}
-.ct-strip{display:flex;align-items:stretch;gap:.5rem;margin:0 0 1.4rem;flex-wrap:wrap}
-.ct-strip .ar{align-self:center;color:var(--ink-3);font-size:1.1rem}
-.ct-st{flex:1 1 13rem;display:flex;flex-direction:column;gap:.25rem;padding:.8rem 1rem;border:1px solid var(--line);border-top:3px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:.86rem}
-.ct-st.on{border-top-color:var(--blue)}
-.ct-st:hover{background:var(--bg)}
-.ct-st .t{font:700 1rem/1.3 var(--f-body)}
-.ct-st b{font-variant-numeric:tabular-nums;margin:0 .35rem 0 .15rem}
-.ct-st b.neg{color:var(--up)}
-.ct-st small{color:var(--ink-3);margin-left:.2rem}
-.ct-tree{overflow-x:auto;padding:.4rem 0 1rem;margin:0 0 .4rem}
-.ct-tree ul{display:flex;flex-direction:column;justify-content:center;list-style:none;margin:0;padding:0 0 0 22px;position:relative}
-.ct-tree ul.root{padding-left:0}
-.ct-tree li{display:flex;align-items:center;position:relative;padding:4px 0 4px 20px}
-.ct-tree ul.root > li{padding-left:0}
-.ct-tree ul:not(.root)::before{content:"";position:absolute;left:0;top:50%;width:22px;border-top:1px solid var(--line-strong,var(--ink-4))}
-.ct-tree ul:not(.root) > li::before{content:"";position:absolute;left:0;top:50%;width:20px;border-top:1px solid var(--line-strong,var(--ink-4))}
-.ct-tree ul:not(.root) > li::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--line-strong,var(--ink-4))}
-.ct-tree ul:not(.root) > li:first-child::after{top:50%}
-.ct-tree ul:not(.root) > li:last-child::after{bottom:50%}
-.ct-tree ul:not(.root) > li:only-child::after{display:none}
-.ct-n{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;min-width:12.5rem;max-width:15rem;padding:.5rem 1.9rem .5rem .75rem;border:1px solid var(--line);border-bottom:2px solid var(--ink-4);border-radius:4px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;flex:none}
-.ct-n:hover{background:var(--bg)}
-.ct-n.on{outline:2px solid var(--blue);outline-offset:1px}
-.ct-n.up{border-bottom-color:var(--up)}.ct-n.dn{border-bottom-color:var(--down)}
-/* ryantey2003 · rises red, falls green, so they read at a glance (Ryan, 2026-12-16: 涨价、跌价用点颜色标注，特别是联动的和底表模型) */
-.ct-n.up{background:color-mix(in srgb,var(--up) 8%,var(--surface));border-bottom-width:2px;box-shadow:inset 3px 0 0 var(--up)}
-.ct-n.dn{background:color-mix(in srgb,var(--down) 8%,var(--surface));border-bottom-width:2px;box-shadow:inset 3px 0 0 var(--down)}
-.ct-n.up:hover{background:color-mix(in srgb,var(--up) 14%,var(--surface))}.ct-n.dn:hover{background:color-mix(in srgb,var(--down) 14%,var(--surface))}
-.ct-calc tr.up td{background:color-mix(in srgb,var(--up) 9%,var(--surface))}.ct-calc tr.dn td{background:color-mix(in srgb,var(--down) 9%,var(--surface))}
-.ct-calc td .rz2003-chg{font-weight:600}
-.ct-calc input.up{border-color:var(--up);color:var(--up);font-weight:600}.ct-calc input.dn{border-color:var(--down);color:var(--down);font-weight:600}
-.ct-n .nm{font-size:.84rem;color:var(--ink-2);line-height:1.3}
-.ct-n .nm em{font-style:normal;font-size:.72rem;margin-left:.35rem;padding:0 .3rem;border-radius:3px;background:var(--blue-soft);color:var(--blue)}
-.ct-n .vv{display:flex;align-items:baseline;gap:.3rem;flex-wrap:wrap}
-.ct-n .vv b{font:700 1rem/1.2 var(--f-num,inherit);font-variant-numeric:tabular-nums}
-.ct-n .vv small{font-size:.75rem;color:var(--ink-3)}
-.ct-n .vv .rz2003-chg{font-size:.8rem}
-.ct-n .sh{font-size:.75rem;color:var(--ink-3)}
-.ct-n .tg{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);width:1.1rem;height:1.1rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:3px;font-size:.85rem;line-height:1;color:var(--ink-2)}
-.ct-tree ul.root > li > .ct-n{min-width:14rem;background:var(--blue);border-color:var(--blue);color:var(--on-c,#fff)}
-.ct-tree ul.root > li > .ct-n .nm,.ct-tree ul.root > li > .ct-n .sh,.ct-tree ul.root > li > .ct-n small,.ct-tree ul.root > li > .ct-n .tg{color:var(--on-c,#fff)}
-.ct-tree ul.root > li > .ct-n .rz2003-chg{color:var(--on-c,#fff)}
-.ct-hint{font-size:.84rem;color:var(--ink-3);margin:0 0 1.4rem}
+.ct-time{flex:1 1 22rem;display:flex;align-items:center;gap:.4rem;min-width:0}
+.ct-time input[type=range]{flex:1 1 8rem;min-width:6rem;accent-color:var(--blue)}
+.ct-time output{font-size:.84rem;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-time .rz2003-chip{flex:none}
+.ct-main{margin-bottom:1.5rem}
+.ct-rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem 1.1rem;margin:0 0 .4rem;font-size:.86rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ct-rh .t{font:700 1.02rem/1.2 var(--f-body);color:var(--ink);background:none;border:0;padding:0;min-width:3.4rem;text-align:left;cursor:pointer}
+.ct-rh span.t{cursor:default;min-width:0}
+.ct-row.on > .ct-rh .t{color:var(--blue)}
+.ct-rh b{color:var(--ink)}.ct-rh b.neg{color:var(--up)}
+.ct-rh em.sim,.ct-leg b.sim{font-style:normal;font-size:.78rem;font-weight:600;padding:.05rem .4rem;border-radius:3px;background:var(--warn-soft);color:var(--warn)}
+.ct-track{position:relative;height:3.5rem}
+.ct-row.sub .ct-track{height:2.9rem}
+.ct-bar{position:absolute;left:0;top:0;bottom:0;display:flex;gap:2px;min-width:0;transition:width .28s ease}
+.ct-s{flex:1 1 0;min-width:3px;container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:.1rem;padding:0 .4rem;border:0;border-radius:3px;
+  background:var(--ct-n);color:var(--ink);font:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:flex-grow .28s ease,background-color .28s ease}
+.ct-s.up{background:color-mix(in oklab,var(--up) var(--t,0%),var(--ct-n))}
+.ct-s.dn{background:color-mix(in oklab,var(--down) var(--t,0%),var(--ct-n))}
+.ct-s:hover{filter:brightness(.96)}
+.ct-s.on{box-shadow:inset 0 0 0 2px var(--blue)}
+.ct-s.lk{box-shadow:inset 0 -3px 0 var(--blue)}.ct-s.lk.on{box-shadow:inset 0 0 0 2px var(--blue),inset 0 -4px 0 var(--blue)}
+.ct-s.has::after{content:"";position:absolute}
+.ct-s .nm{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.ct-s .sh{font-size:.76rem;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+.ct-s.has .nm::after{content:" ▾";font-weight:400;color:var(--ink-3)}
+.ct-s.has[aria-expanded="true"] .nm::after{content:" ▴"}
+@container (max-width:2.3rem){.ct-s .nm,.ct-s .sh{display:none}}
+.ct-mk{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px;transition:left .28s ease;pointer-events:none}
+.ct-pf{position:absolute;top:0;bottom:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;font-style:normal;font-size:.76rem;color:var(--ink-3);white-space:nowrap;transition:left .28s ease,width .28s ease;pointer-events:none}
+.ct-pf.gain{border:1.5px dashed var(--ink-4);border-left:0;border-radius:0 3px 3px 0}
+.ct-pf.loss{top:auto;bottom:-6px;height:3px;background:var(--up);border-radius:2px}
+.ct-link{display:block;height:1.9rem;margin:5px 0 .25rem;background:var(--ct-link);transition:clip-path .28s ease}
+.ct-link.sub{height:1.1rem;margin-top:8px}
+.ct-row + .ct-subbox:empty + .ct-link{margin-top:9px}
+.ct-leg{margin:1.1rem 0 .5rem;font-size:.82rem;color:var(--ink-3)}
+.ct-tab summary{cursor:pointer;font-size:.86rem;color:var(--blue);margin-bottom:.5rem}
+.ct-tab tr.g td{background:var(--bg)}
+.ct-sim{margin:0 0 1.8rem;padding:1rem 1.1rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.ct-sim .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1rem;margin:0 0 .9rem}
+.ct-sim h2{margin:0;font:700 1.02rem/1.3 var(--f-body)}
+.ct-sim .hd > span{font-size:.82rem;color:var(--ink-3)}
+.ct-sim .pass{margin-left:auto;font-size:.82rem;color:var(--ink-2)}
+.ct-sim .pass input{margin-right:.35rem;vertical-align:-2px}
+.ct-sim .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));gap:.2rem 1.6rem}
+@media (max-width:640px){.ct-sim .grid{grid-template-columns:1fr 1fr;gap:.2rem 1rem}}
+.ct-sl{margin:0 0 .6rem;min-width:0}
+.ct-sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-size:.84rem}
+.ct-sl .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-sl output{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.ct-sl output.up,.ct-sl .v.up{color:var(--up)}.ct-sl output.dn,.ct-sl .v.dn{color:var(--down)}
+.ct-sl.up input{accent-color:var(--up)}.ct-sl.dn input{accent-color:var(--down)}
+.ct-sl input{display:block;width:100%;margin:.15rem 0 .05rem;accent-color:var(--blue)}
+.ct-sl .v{font-size:.76rem;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct-f{display:flex;flex-direction:column;gap:.2rem;margin:.2rem 0 1rem;font-size:.92rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .ct-charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:1rem}
-.ct-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.2rem;align-items:start}
-.ct-calc input{width:7.5rem;font:inherit;padding:.25rem .4rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);text-align:right}
-.ct-calc tr.chg td{background:var(--blue-soft)}
-.ct-opts{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-top:.9rem;font-size:.88rem;color:var(--ink-2)}
-.ct-opts input{margin-right:.35rem;vertical-align:-2px}
+.ct-ch{position:relative}
+.ct-cur{position:absolute;top:7.8%;bottom:14.4%;width:1px;background:var(--ink-2);pointer-events:none;transition:left .2s linear}
+.ct-tip .f{margin-top:.25rem;padding-top:.25rem;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:11.5px;opacity:.9}
+@media (prefers-reduced-motion:reduce){.ct-bar,.ct-s,.ct-mk,.ct-pf,.ct-link,.ct-cur{transition:none}}
 </style>
 <style>
 /* lock screen */
@@ -1139,6 +1149,15 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
 {
 const RYANTEY2003 = "ryantey2003";
 const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/lib_" + RYANTEY2003 + ".enc", map: "assets/world_" + RYANTEY2003 + ".json"};
+/* ryantey2003 · where the data lives: the hourly sync can only push to the knowledge site's repository, so it writes the trade
+   data to /ryanzzy-research/data/trade/ (same origin, same key file as the knowledge site). That copy is used when it is
+   there; this repository's own data/ is the fallback. Decided once per page load, before unlocking. */
+let PAGE_BASE = "data/";
+const BASE_READY = (async () => {
+  const kb = "../ryanzzy-research/data/";
+  try { const r = await fetch(kb + "trade/lib_" + RYANTEY2003 + ".enc?t=" + Date.now(), {method: "HEAD", cache: "no-store"});
+    if (r.ok) { FILES.key = kb + "key_" + RYANTEY2003 + ".json"; FILES.data = kb + "trade/lib_" + RYANTEY2003 + ".enc"; PAGE_BASE = kb + "trade/"; } } catch (e) {}
+})();
 // ryantey2003 · the same "remember this device" entry as the research site (and the cost library): unlocking one opens all three
 const STORE = "rz2003-research-key", SESSION = "rz2003-session-key", SESSION_STORE = SESSION;   // SESSION is the name the research site's unlock code uses
 const GUEST_RE = /^([a-z2-9]{4})-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/;
@@ -2424,11 +2443,16 @@ function companyPage(id){
 
 /* 腾道 / GTT platforms (the research site's trade intelligence app, same data file, same code) */
 { let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { const a = TI.apps[TI.active]; if (a) a.redraw(); }, 200); }); }
+async function openTradePage(key){
+  let box; try { box = await fetchJson(PAGE_BASE + "page_" + key + "_" + RYANTEY2003 + ".enc"); } catch (e) { throw new Error("missing"); }
+  if (!S.dataKey || (box.kid && S.kid && box.kid !== S.kid)) throw new Error("stale");
+  return unseal(S.dataKey, box);
+}
 function platform(src, k){
   const P = PLAT[src]; if (!P) return notFound();
   const pr = k ? prod(k) : null, app = TI.apps[src], hd = head(P.full + (pr ? " · " + pr.n : ""), "");
   if (!app) {
-    if (!TI.loading[src] && !TI.err[src]) TI.loading[src] = openPage(P.data).then(txt => { S.pages.delete(P.data); TI.apps[src] = tiMake(src, JSON.parse(txt), []); })
+    if (!TI.loading[src] && !TI.err[src]) TI.loading[src] = openTradePage(P.data).then(txt => { TI.apps[src] = tiMake(src, JSON.parse(txt), []); })
       .catch(e => { TI.err[src] = e.message || "error"; }).finally(() => { TI.loading[src] = null; if (location.hash.startsWith("#/x/" + src)) route(); });
     const err = TI.err[src];
     return hd + '<div class="rz2003-empty">' + (!err ? "正在解密" + esc(P.n) + "贸易数据…" : err === "missing" ? esc(P.n) + "贸易数据还没上传，下一次同步后就会出现。" : "贸易数据打不开：钥匙已更换，请点左下角「锁定」后重新输入密码。") + "</div>";
@@ -2580,7 +2604,7 @@ $("pw").addEventListener("input", () => { delete $("pwField").dataset.bad; });
 $("lockForm").addEventListener("submit", async ev => {
   ev.preventDefault(); const pw = $("pw").value; if (!pw) { $("pw").focus(); return; }
   const msg = $("lockMsg"); msg.className = "msg busy"; msg.textContent = ""; busy(true);
-  try { const data = await unlockWithPassword(pw, $("remember").checked); $("pw").value = ""; showPw(false); await enter(data); }
+  try { await BASE_READY; const data = await unlockWithPassword(pw, $("remember").checked); $("pw").value = ""; showPw(false); await enter(data); }
   catch (e) { msg.className = "msg"; msg.textContent = e.bad ? "密码不对，请再试一次。" : e.expired ? "这个密码已在 " + e.expired + " 到期，请找 Ryan 重新开通。" : e.gone ? "这个密码已停用或到期，请找 Ryan 重新开通。" : "资料读取失败，请稍后刷新页面再试。"; if (e.bad) $("pwField").dataset.bad = "1"; }
   finally { busy(false); }
 });
@@ -2591,6 +2615,7 @@ loadMap().then(m => {
 });
 (async () => {
   if (!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") { $("lockMsg").textContent = "这个浏览器太旧，打不开加密资料，请换用新版 Chrome、Safari 或 Edge。"; return; }
+  await BASE_READY;
   try { const data = await unlockRemembered(); if (data) { await enter(data); return; } } catch (e) {}
   try { const r = await fetch(FILES.key + "?t=" + Date.now(), {method: "HEAD", cache: "no-store"}); if (r.status === 404) { $("lockMsg").className = "msg busy"; $("lockMsg").textContent = "资料还没上传：下一次同步后就会出现。"; } } catch (e) {}
   $("pw").focus();
