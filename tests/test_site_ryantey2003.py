@@ -198,7 +198,7 @@ class TradeSiteTest(unittest.TestCase):
         head = p.locator(".rz2003-tl-cmp thead").inner_text()
         self.assertIn("光伏合计", head); self.assertIn("锂合计", head); self.assertNotIn("碳酸锂", head)
         p.click('.rz2003-subnav a:has-text("锂")')
-        p.wait_for_function("location.hash.includes('ch=li')")
+        p.wait_for_function("document.querySelector('.rz2003-tl-cmp thead').innerText.includes('碳酸锂')")   # hashchange redraws after the address changes
         head = p.locator(".rz2003-tl-cmp thead").inner_text()
         self.assertIn("碳酸锂", head); self.assertNotIn("组件", head)
         p.goto(self.srv.url + "#/c?s=module")
