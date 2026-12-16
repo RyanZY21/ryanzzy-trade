@@ -139,7 +139,7 @@
 const RYANTEY2003 = "ryantey2003";
 const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/lib_" + RYANTEY2003 + ".enc", map: "assets/world_" + RYANTEY2003 + ".json"};
 // ryantey2003 · the same "remember this device" entry as the research site (and the cost library): unlocking one opens all three
-const STORE = "rz2003-research-key", SESSION_STORE = "rz2003-session-key";
+const STORE = "rz2003-research-key", SESSION = "rz2003-session-key", SESSION_STORE = SESSION;   // SESSION is the name the research site's unlock code uses
 const GUEST_RE = /^([a-z2-9]{4})-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/;
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 /* ryantey2003 · the three libraries link to each other with these addresses (agreed between the three; do not change):
@@ -560,6 +560,9 @@ function countryPage(iso){
 }
 
 function companyPage(id){
+  // the research site links here by six-digit A-share code (#/co/601012)
+  if (/^\d{6}$/.test(id)) { const byCode = S.L.companies.find(x => x.a_code === id); if (byCode) id = byCode.id;
+    else return head("A 股 " + id, "") + '<div class="rz2003-empty">贸易数据里还没有对上这家公司（海关和提单里没有它的出口记录，或者还没归并）。' + extLink("research", "#/f/c/" + id, "回知识库看财报 →") + '　<a href="#/co">公司对比 →</a></div>'; }
   const c = comp(id); if (!c) return notFound();
   const js = new Set(S.L.td.ex.map((e, j) => e.k === id ? j : -1).filter(j => j >= 0)), rows = S.L.td.rows.filter(r => js.has(r[4])), n = TM().length, sheets = [];
   let h = head(c.zh, c.en + " · " + cname(c.country), xlBtn(() => ({title: "贸易库 " + c.zh, src: "腾道企业级数据", sheets}))) +
@@ -675,7 +678,7 @@ function route(){
   if (!kind) h = home();
   else if (kind === "p") { const p = prod(a); h = productPage(a, b); crumb = p ? [["#/p/" + a, p.n]].concat(b ? [["", cname(b)]] : []) : []; }
   else if (kind === "c") { h = a ? countryPage(a) : countryIndex(); crumb = [["#/c", "国家对比"]].concat(a ? [["", cname(a)]] : []); }
-  else if (kind === "co") { h = a ? companyPage(a) : companyIndex(); crumb = [["#/co", "公司对比"]].concat(a && comp(a) ? [["", comp(a).zh]] : []); }
+  else if (kind === "co") { h = a ? companyPage(a) : companyIndex(); { const cc = a && (comp(a) || S.L.companies.find(x => x.a_code === a)); crumb = [["#/co", "公司对比"]].concat(cc ? [["", cc.zh]] : []); } }
   else if (kind === "x") { h = platform(a, b); crumb = [["#/x/" + a, (PLAT[a] || {}).n || a]].concat(b && prod(b) ? [["", prod(b).n]] : []); }
   else if (kind === "about") { h = about(); crumb = [["", "数据说明"]]; }
   else if (kind === "q") { h = searchPage(a || ""); crumb = [["", "搜索"]]; }

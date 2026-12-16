@@ -34,7 +34,7 @@ def main(argv):
     crypto = between(r, "/* ---------- crypto:", "let mapP = null;")
     xl = between(r, "/* ---------- Excel export ---------- */", "// SMM prices: the latest") + between(r, "function xlTableTitle(", "/* ---------- chain data")
     ti = between(r, "/* ---------- trade intelligence (贸易数据 → 腾道 / GTT)", "/* ---------- chain knowledge")
-    if "rz2003-session-key" not in crypto:
+    if "sessionStorage" not in crypto:
         # ryantey2003 · until the research site carries it: the login also rides along in this tab (sessionStorage
         # rz2003-session-key, same {kid, k, s, n, x}), so moving between the three libraries needs no password even
         # without "remember"; the tab's copy is tried first, then the remembered one

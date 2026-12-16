@@ -176,6 +176,13 @@ a{color:var(--blue)}
 .ct-n:hover{background:var(--bg)}
 .ct-n.on{outline:2px solid var(--blue);outline-offset:1px}
 .ct-n.up{border-bottom-color:var(--up)}.ct-n.dn{border-bottom-color:var(--down)}
+/* ryantey2003 · rises red, falls green, so they read at a glance (Ryan, 2026-12-16: 涨价、跌价用点颜色标注，特别是联动的和底表模型) */
+.ct-n.up{background:color-mix(in srgb,var(--up) 8%,var(--surface));border-bottom-width:2px;box-shadow:inset 3px 0 0 var(--up)}
+.ct-n.dn{background:color-mix(in srgb,var(--down) 8%,var(--surface));border-bottom-width:2px;box-shadow:inset 3px 0 0 var(--down)}
+.ct-n.up:hover{background:color-mix(in srgb,var(--up) 14%,var(--surface))}.ct-n.dn:hover{background:color-mix(in srgb,var(--down) 14%,var(--surface))}
+.ct-calc tr.up td{background:color-mix(in srgb,var(--up) 9%,var(--surface))}.ct-calc tr.dn td{background:color-mix(in srgb,var(--down) 9%,var(--surface))}
+.ct-calc td .rz2003-chg{font-weight:600}
+.ct-calc input.up{border-color:var(--up);color:var(--up);font-weight:600}.ct-calc input.dn{border-color:var(--down);color:var(--down);font-weight:600}
 .ct-n .nm{font-size:.84rem;color:var(--ink-2);line-height:1.3}
 .ct-n .nm em{font-style:normal;font-size:.72rem;margin-left:.35rem;padding:0 .3rem;border-radius:3px;background:var(--blue-soft);color:var(--blue)}
 .ct-n .vv{display:flex;align-items:baseline;gap:.3rem;flex-wrap:wrap}
@@ -283,6 +290,13 @@ a{color:var(--blue)}
 .rz2003-bar-logo{display:none;font-size:1.45rem}
 .rz2003-side-head .rz2003-logo,.rz2003-bar .rz2003-bar-logo{align-self:center}
 .rz2003-nav{display:flex;flex-direction:column;gap:.1rem}
+/* ryantey2003 · the three libraries (knowledge · trade · cost), each its own address; same tab so the unlocked key comes along */
+.rz2003-libs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.rz2003-libs a{display:flex;align-items:center;justify-content:center;min-height:2rem;border-radius:4px;font-size:clamp(12px,.84rem,14px);color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.rz2003-libs a:hover{background:var(--surface-2);color:var(--ink)}
+.rz2003-libs a[aria-current=page]{background:var(--accent);color:var(--on-c);font-weight:700}
+.rz2003-libbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .5rem;margin:.2rem 0 1rem;font-size:.86rem}
+.rz2003-libbar > span{color:var(--ink-3);margin-right:.2rem}
 .rz2003-nav h4{margin:.9rem .7rem .25rem;font-size:clamp(10.5px,.72rem,12px);font-weight:700;color:var(--ink-3);letter-spacing:.1em}
 .rz2003-nav a{display:flex;align-items:center;gap:.75rem;min-height:clamp(32px,2.25rem,38px);padding:.3rem .7rem;border-radius:5px;color:var(--ink);text-decoration:none;font-size:clamp(13px,.92rem,15px)}
 .rz2003-chain .row{display:flex;align-items:center;gap:.1rem}
@@ -1126,7 +1140,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
 const RYANTEY2003 = "ryantey2003";
 const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/lib_" + RYANTEY2003 + ".enc", map: "assets/world_" + RYANTEY2003 + ".json"};
 // ryantey2003 · the same "remember this device" entry as the research site (and the cost library): unlocking one opens all three
-const STORE = "rz2003-research-key", SESSION_STORE = "rz2003-session-key";
+const STORE = "rz2003-research-key", SESSION = "rz2003-session-key", SESSION_STORE = SESSION;   // SESSION is the name the research site's unlock code uses
 const GUEST_RE = /^([a-z2-9]{4})-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/;
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 /* ryantey2003 · the three libraries link to each other with these addresses (agreed between the three; do not change):
@@ -1197,19 +1211,28 @@ async function unlockWithPassword(password, remember){
   if (!raw) throw fail(g && !slot ? "gone" : "bad");
   const data = await openData(raw);
   S.who = who;
-  try { sessionStorage.setItem(SESSION_STORE, JSON.stringify({kid: key.kid, k: b64e(raw), s: who.s, n: who.n, x: who.x})); } catch (e) {}
-  if (remember) { try { localStorage.setItem(STORE, JSON.stringify({kid: key.kid, k: b64e(raw), s: who.s, n: who.n, x: who.x})); } catch (e) {} }
+  const rec = JSON.stringify({kid: key.kid, k: b64e(raw), s: who.s, n: who.n, x: who.x});
+  try { sessionStorage.setItem(SESSION, rec); } catch (e) {}
+  if (remember) { try { localStorage.setItem(STORE, rec); } catch (e) {} }
   return data;
 }
 async function unlockRemembered(){
-  let saved = null; try { saved = JSON.parse(sessionStorage.getItem(SESSION_STORE) || "null") || JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
-  if (!saved || !saved.k) return null;
-  const key = await fetchJson(FILES.key);
-  const forget = () => { try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION_STORE); } catch (e) {} return null; };
-  if (key.kid !== saved.kid) return forget();
-  // a person's password that was stopped (slot gone) or has run out no longer opens this device either
-  if (saved.s && saved.s !== "owner" && (!arr(key.slots).some(s => s.id === saved.s) || (saved.x && saved.x < today()))) return forget();
-  try { const data = await openData(b64d(saved.k)); S.who = {s: saved.s || "owner", n: saved.n || "", x: saved.x || ""}; return data; } catch (e) { return forget(); }
+  let key = null;
+  for (const [store, name] of [[sessionStorage, SESSION], [localStorage, STORE]]) {
+    let saved = null; try { saved = JSON.parse(store.getItem(name) || "null"); } catch (e) {}
+    if (!saved || !saved.k) continue;
+    key = key || await fetchJson(FILES.key);
+    const forget = () => { try { store.removeItem(name); } catch (e) {} };
+    if (key.kid !== saved.kid) { forget(); continue; }
+    // a person's password that was stopped (slot gone) or has run out no longer opens this device either
+    if (saved.s && saved.s !== "owner" && (!arr(key.slots).some(s => s.id === saved.s) || (saved.x && saved.x < today()))) { forget(); continue; }
+    try {
+      const data = await openData(b64d(saved.k)); S.who = {s: saved.s || "owner", n: saved.n || "", x: saved.x || ""};
+      if (store === localStorage) { try { sessionStorage.setItem(SESSION, JSON.stringify(saved)); } catch (e) {} }
+      return data;
+    } catch (e) { forget(); }
+  }
+  return null;
 }
 
 let mapP = null;
@@ -2364,6 +2387,9 @@ function countryPage(iso){
 }
 
 function companyPage(id){
+  // the research site links here by six-digit A-share code (#/co/601012)
+  if (/^\d{6}$/.test(id)) { const byCode = S.L.companies.find(x => x.a_code === id); if (byCode) id = byCode.id;
+    else return head("A 股 " + id, "") + '<div class="rz2003-empty">贸易数据里还没有对上这家公司（海关和提单里没有它的出口记录，或者还没归并）。' + extLink("research", "#/f/c/" + id, "回知识库看财报 →") + '　<a href="#/co">公司对比 →</a></div>'; }
   const c = comp(id); if (!c) return notFound();
   const js = new Set(S.L.td.ex.map((e, j) => e.k === id ? j : -1).filter(j => j >= 0)), rows = S.L.td.rows.filter(r => js.has(r[4])), n = TM().length, sheets = [];
   let h = head(c.zh, c.en + " · " + cname(c.country), xlBtn(() => ({title: "贸易库 " + c.zh, src: "腾道企业级数据", sheets}))) +
@@ -2479,7 +2505,7 @@ function route(){
   if (!kind) h = home();
   else if (kind === "p") { const p = prod(a); h = productPage(a, b); crumb = p ? [["#/p/" + a, p.n]].concat(b ? [["", cname(b)]] : []) : []; }
   else if (kind === "c") { h = a ? countryPage(a) : countryIndex(); crumb = [["#/c", "国家对比"]].concat(a ? [["", cname(a)]] : []); }
-  else if (kind === "co") { h = a ? companyPage(a) : companyIndex(); crumb = [["#/co", "公司对比"]].concat(a && comp(a) ? [["", comp(a).zh]] : []); }
+  else if (kind === "co") { h = a ? companyPage(a) : companyIndex(); { const cc = a && (comp(a) || S.L.companies.find(x => x.a_code === a)); crumb = [["#/co", "公司对比"]].concat(cc ? [["", cc.zh]] : []); } }
   else if (kind === "x") { h = platform(a, b); crumb = [["#/x/" + a, (PLAT[a] || {}).n || a]].concat(b && prod(b) ? [["", prod(b).n]] : []); }
   else if (kind === "about") { h = about(); crumb = [["", "数据说明"]]; }
   else if (kind === "q") { h = searchPage(a || ""); crumb = [["", "搜索"]]; }

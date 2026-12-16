@@ -178,6 +178,10 @@ class TradeSiteTest(unittest.TestCase):
         t = p.locator("#view").inner_text()
         self.assertIn("晶科能源", t); self.assertIn("组件 → 印度", t)
         self.assertEqual(p.locator('#view a[href="https://ryanzy21.github.io/ryanzzy-research/#/f/c/688223"]').count(), 1)
+        p.goto(self.srv.url + "#/co/688223")   # by A-share code, as the research site links
+        p.wait_for_function("document.querySelector('#view h1').innerText.includes('晶科能源')")
+        p.goto(self.srv.url + "#/co/600000")
+        p.wait_for_selector('#view a[href="https://ryanzy21.github.io/ryanzzy-research/#/f/c/600000"]')
         p.goto(self.srv.url + "#/co")
         self.assertIn("隆基绿能", p.locator("#view").inner_text())
         self.assertIn("光伏合计", p.locator(".rz2003-tl-cmp thead").inner_text())
