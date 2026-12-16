@@ -139,6 +139,12 @@ class TradeSiteTest(unittest.TestCase):
         self.assertEqual(libs.nth(2).get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-cost/")
         self.assertEqual(libs.nth(1).get_attribute("aria-current"), "page")
         self.assertIn("贸易库", p.locator(".rz2003-side .rz2003-slogan").inner_text())
+        self.assertEqual(p.locator("#view .rz2003-hero h1").inner_text(), "光储贸易库")
+        self.assertEqual(p.locator("#view .rz2003-kpi").count(), 5)
+        self.assertGreater(p.locator("#tickTrack a.t").count(), 0)
+        p.fill("#hq", "隆基"); p.press("#hq", "Enter")
+        p.wait_for_function("location.hash.startsWith('#/q/')")
+        p.wait_for_selector('#view a[href="#/co/longi"]')
 
     def test_remembered_key_from_research_site(self):
         p = self.page(remembered=True)
