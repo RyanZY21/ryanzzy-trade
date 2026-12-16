@@ -177,6 +177,16 @@ class TradeSiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/c")
         self.assertIn("荷兰", p.locator("#view").inner_text())
 
+    def test_session_key_from_another_library(self):
+        """same tab, no "remember": the research or cost library leaves the key in sessionStorage"""
+        p = self.page(); p.goto(self.srv.url)
+        p.evaluate("k => sessionStorage.setItem('rz2003-session-key', JSON.stringify({kid: 'testkid00001', k, s: 'owner', n: '', x: ''}))", b64(self.raw))
+        p.reload(); p.wait_for_selector("#app:not([hidden])", timeout=30000)
+        self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-research-key')"))
+        p2 = self.page(); self.unlock(p2)   # a password unlock leaves the tab's copy for the next library
+        self.assertIn("testkid00001", p2.evaluate("sessionStorage.getItem('rz2003-session-key')"))
+        self.assertIsNone(p2.evaluate("localStorage.getItem('rz2003-research-key')"))
+
     def test_month_parameter(self):
         p = self.page(); self.unlock(p, "#/p/module?m=2025-04")
         self.assertIn("最新月 2025-04", p.locator("#view").inner_text())

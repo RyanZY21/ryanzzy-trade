@@ -123,7 +123,7 @@
 const RYANTEY2003 = "ryantey2003";
 const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/lib_" + RYANTEY2003 + ".enc", map: "assets/world_" + RYANTEY2003 + ".json"};
 // ryantey2003 · the same "remember this device" entry as the research site (and the cost library): unlocking one opens all three
-const STORE = "rz2003-research-key";
+const STORE = "rz2003-research-key", SESSION_STORE = "rz2003-session-key";
 const GUEST_RE = /^([a-z2-9]{4})-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/;
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 /* ryantey2003 · the three libraries link to each other with these addresses (agreed between the three; do not change):
@@ -572,7 +572,7 @@ darkMQ.addEventListener("change", themeBtn); themeBtn();
 addEventListener("storage", ev => { if (ev.key === THEME_KEY) { if (ev.newValue === "light" || ev.newValue === "dark") document.documentElement.dataset.theme = ev.newValue; else delete document.documentElement.dataset.theme; themeBtn(); } });
 $("menuBtn").addEventListener("click", () => wide() ? sideHidden(false, true) : menu(!document.body.classList.contains("rz2003-menu-open")));
 $("sideFold").addEventListener("click", () => wide() ? sideHidden(true, true) : menu(false));
-$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) {} location.hash = ""; location.reload(); });
+$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION_STORE); } catch (e) {} location.hash = ""; location.reload(); });
 $("refreshBtn").addEventListener("click", async () => {
   const bt = $("refreshBtn"); bt.disabled = true; bt.textContent = "正在刷新…";
   try { const key = await fetchJson(FILES.key); if (key.kid !== S.kid) { location.reload(); return; }

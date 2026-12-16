@@ -34,7 +34,7 @@
 - 产品 id：silicon 工业硅、poly 多晶硅、wafer 硅片、cell 电池片、module 组件、aux 辅材、inverter 逆变器、ore 锂矿、lithium 锂盐、material 电池材料、battery 锂电池（私有仓库 `dims/products_ryantey2003.json`）。国家 ISO 三位代码（`dims/countries_ryantey2003.json`），公司短名（`dims/companies_ryantey2003.json`）。
 - 贸易库：`#/p/<产品>`、`#/p/<产品>/<ISO3>`、`#/c/<ISO3>`、`#/co/<公司>`，`?m=YYYY-MM` 指定月份；另有 `#/c`、`#/co` 总表、`#/x/gtt[/<产品>]`、`#/x/tendata[/<产品>]` 平台、`#/about` 数据说明。
 - 成本库：`#/p/<产品>`、`#/p/<产品>/<ISO3>`（到岸成本）。知识库：`#/n/<环节>`、`#/e/<条目>`、`#/g/<ISO3>`、`#/f/c/<A股代码>`、`#/x/<来源>/<产品>`。网址写在 `LIBS`。
-- 登录共用：同一个钥匙文件、同一个「记住」键 `rz2003-research-key`，在任一库勾过「在这台设备记住」，另外两个直接进；主题键 `rz2003-theme` 共用，另一个标签页切换时这里跟着变。侧栏最上面是三个库的切换。
+- 登录共用：同一个钥匙文件、同一个「记住」键 `rz2003-research-key`，在任一库勾过「在这台设备记住」，另外两个直接进；解锁后还写本标签页的 `sessionStorage` `rz2003-session-key`（同样格式），所以没勾「记住」时在同一标签里切库也不用重输（先试它，再试「记住」）；三个库之间的链接都在同一标签打开；主题键 `rz2003-theme` 共用，另一个标签页切换时这里跟着变。侧栏最上面是三个库的切换。
 
 ## 页面
 

@@ -34,6 +34,21 @@ def main(argv):
     crypto = between(r, "/* ---------- crypto:", "let mapP = null;")
     xl = between(r, "/* ---------- Excel export ---------- */", "// SMM prices: the latest") + between(r, "function xlTableTitle(", "/* ---------- chain data")
     ti = between(r, "/* ---------- trade intelligence (贸易数据 → 腾道 / GTT)", "/* ---------- chain knowledge")
+    if "rz2003-session-key" not in crypto:
+        # ryantey2003 · until the research site carries it: the login also rides along in this tab (sessionStorage
+        # rz2003-session-key, same {kid, k, s, n, x}), so moving between the three libraries needs no password even
+        # without "remember"; the tab's copy is tried first, then the remembered one
+        for old, new in (
+            ('  if (remember) { try { localStorage.setItem(STORE,',
+             '  try { sessionStorage.setItem(SESSION_STORE, JSON.stringify({kid: key.kid, k: b64e(raw), s: who.s, n: who.n, x: who.x})); } catch (e) {}\n  if (remember) { try { localStorage.setItem(STORE,'),
+            ('let saved = null; try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}',
+             'let saved = null; try { saved = JSON.parse(sessionStorage.getItem(SESSION_STORE) || "null") || JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}'),
+            ('const forget = () => { try { localStorage.removeItem(STORE); } catch (e) {} return null; };',
+             'const forget = () => { try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION_STORE); } catch (e) {} return null; };'),
+        ):
+            if crypto.count(old) != 1:
+                sys.exit("crypto code changed; update the session-key patch: " + old[:40])
+            crypto = crypto.replace(old, new)
     parts = {"/*@@CSS@@*/": css, "/*@@CRYPTO@@*/": crypto, "/*@@XL@@*/": xl, "/*@@TI@@*/": ti}
     for k, v in parts.items():
         if s.count(k) != 1:
