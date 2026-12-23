@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="generator" content="ryantey2003-trade-lib">
-<title>Ryanzzy 贸易库</title>
+<title>贸易库 · Ryanzzy</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%230B6672%22/%3E%3Ctext x=%2232%22 y=%2247%22 font-size=%2242%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-family=%22Noto Serif SC%2CSongti SC%2CSimSun%2Cserif%22%3E%E8%B4%B8%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0A3A42">
 <script>/* ryantey2003 · saved light / blue choice (shared with the research and cost libraries), applied before the first paint */try{var t=localStorage.getItem("rz2003-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +15,33 @@
 /*@@CSS@@*/
 <style>
 /* ryantey2003 · trade library additions (everything above is the research site's stylesheet, copied by tools/assemble_ryantey2003.py) */
-.rz2003-libs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:1.1rem 0 .4rem;padding:2px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2)}
+/* ryantey2003 · telling the three libraries apart (Ryan 2026-12-23): this one is teal — sidebar, home banner, map, links, tab icon (贸).
+   The knowledge site's blue set above is only re-pointed here; product colours (PCOL) and red / green stay the same in every library. */
+:root{--accent:light-dark(#0B6672,#63CBD3);--accent-ink:light-dark(#084E57,#9BE1E6);--accent-soft:light-dark(#E2F1F2,#123B41);--blue:var(--accent);--blue-soft:var(--accent-soft);
+  --bg:light-dark(#F5F7F7,#071A1D);--surface:light-dark(#FFFFFF,#0D2529);--surface-2:light-dark(#EAEEEE,#143238);--line:light-dark(#DAE0E1,#1F444A);--grid:light-dark(#E7EBEC,#17363B);--line-2:light-dark(#C6CFD0,#2B565D);--cur:light-dark(#E4EAEB,#183C42);
+  --hover:light-dark(#F7FAFA,#113036);--ink:light-dark(#0F181A,#F1F8F8);--ink-2:light-dark(#2F3C40,#CFE0E2);--ink-3:light-dark(#48565B,#AAC5C8);--ink-4:light-dark(#79888D,#75999E);--on-c:light-dark(#FFFFFF,#062024);
+  --m1:light-dark(#CBE3E4,#17545C);--m2:light-dark(#9CCBCE,#20717A);--m3:light-dark(#61A8AE,#33929B);--m4:light-dark(#2C8089,#5BB8C0);--m5:light-dark(#0A515B,#A5EAEE);--m0:light-dark(#E2E7E8,#134048);
+  --tk-bg:light-dark(#FFFFFF,#051416);--tk-line:light-dark(#DAE0E1,#030D0E)}
+.rz2003-side{color-scheme:dark;color:var(--ink);background:#0A3A42;--surface:rgba(0,0,0,.2);--surface-2:rgba(255,255,255,.09);--line:rgba(255,255,255,.16);--cur:rgba(255,255,255,.17);--hover-a:rgba(255,255,255,.08);--ink-3:#C2DBDD}
+.rz2003-side .rz2003-nav a[aria-current=page],.rz2003-side .rz2003-nav a[aria-current=page] em{color:#fff}.rz2003-side .rz2003-nav a[aria-current=page]{box-shadow:inset 3px 0 0 #63CBD3}
+.rz2003-lock-brand .rz2003-lock-foot,.rz2003-lock-brand .rz2003-slogan{color:#B9D2D5}.rz2003-tl-cmp .nil{color:var(--ink-3)}
+.rz2003-side .rz2003-btn,.rz2003-side .rz2003-menu{color:var(--ink)}
+.rz2003-lock-brand{background:#062A30}
+.rz2003-lock-brand::before{background:radial-gradient(70% 60% at 88% 105%,rgba(38,150,162,.5),transparent 70%)}
+.rz2003-lock-feats i{color:#63CBD3}
+.rz2003-lock-art path.hot{fill:rgba(99,203,211,.28);stroke:rgba(99,203,211,.6)}
+@media (max-width:960px){.rz2003-bar{color-scheme:dark;background:#0A3A42;color:var(--ink);--line:rgba(255,255,255,.18);--surface:rgba(0,0,0,.2);--ink-3:#C2DBDD}}
+/* home: the export map as a full-width teal banner */
+.rz2003-hero{color-scheme:dark;color:var(--ink);margin:-1.6rem calc(-1 * var(--rz2003-gut)) 0;padding:clamp(1.6rem,3vw,3rem) var(--rz2003-gut) 1.6rem;background:#0A3A42;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);align-items:center;--surface:#0A3A42;--line:rgba(255,255,255,.2);--ink-3:#C2DBDD}
+.rz2003-hero .rz2003-hs{border-color:rgba(255,255,255,.28)}
+@media (max-width:960px){.rz2003-hero{grid-template-columns:minmax(0,1fr)}}
+.rz2003-hero + .rz2003-kpis{border-top:0;margin-top:0}
+@media (max-width:960px){.rz2003-bar .rz2003-theme{margin-left:auto}}
+@media (max-width:640px){.rz2003-sign{gap:.6rem}.rz2003-sign b{display:inline}}
+.rz2003-libs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:1.1rem 0 .4rem;padding:2px;border:1px solid var(--line);border-radius:7px;background:rgba(0,0,0,.2)}
 .rz2003-libs a{display:flex;align-items:center;justify-content:center;min-height:34px;border-radius:5px;font-size:clamp(12.5px,.86rem,14px);color:var(--ink-2);text-decoration:none}
-.rz2003-libs a:hover{background:var(--surface);color:var(--ink)}
-.rz2003-libs a[aria-current=page]{background:var(--surface);color:var(--accent);font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.rz2003-libs a:hover{background:var(--surface-2);color:var(--ink)}
+.rz2003-libs a[aria-current=page]{background:#fff;color:#0B6672;font-weight:700}
 .rz2003-tl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.9rem;margin:0 0 2.2rem}
 .rz2003-tl-card{display:flex;flex-direction:column;gap:.35rem;padding:.95rem 1.05rem;border:1px solid var(--line);border-top:3px solid var(--c,var(--accent));border-radius:6px;background:var(--surface);color:var(--ink);text-decoration:none}
 .rz2003-tl-card:hover{background:var(--bg)}
@@ -29,20 +54,41 @@
 .rz2003-tl-card .top{margin-top:auto;padding-top:.45rem;border-top:1px solid var(--grid);font-size:.82rem;color:var(--ink-2)}
 .rz2003-tl-card .src{font-size:.76rem;color:var(--ink-3)}
 .up{color:var(--up)}.down{color:var(--down)}
-.rz2003-tl-chart{margin:.4rem 0 1.4rem;padding:.6rem .4rem .2rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.rz2003-tl-chart h3{margin:.2rem .4rem .4rem;font-size:1rem}
+.rz2003-tl-chart{margin:.6rem 0 2rem;padding:0}
+.rz2003-tl-chart h3{margin:.2rem 0 .7rem;font-size:1.04rem}
 .rz2003-tl-chart h3 small{font-weight:400;color:var(--ink-3);margin-left:.5rem;font-size:.8rem}
-.rz2003-tl-chart svg{display:block;width:100%;height:auto}
-.rz2003-tl-chart .gl{stroke:var(--grid)}
-.rz2003-tl-chart text{font:14px var(--f-num);fill:var(--ink-3)}
-.rz2003-tl-chart .dim{opacity:.45}
-.rz2003-tl-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));gap:0 2rem}
-.rz2003-tl-legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:.2rem .4rem .4rem;font-size:.8rem;color:var(--ink-2)}
+/* ryantey2003 · line charts (RZPLOT): recessive grid, 2px lines, one dot and the latest value at each line's end */
+:root{--c1:light-dark(#2A6FD6,#4E95EE);--c2:light-dark(#E8702A,#E0762E);--c3:light-dark(#0E9F8A,#17A890);--c4:light-dark(#7B5BD6,#9887EF);--c5:light-dark(#D65C94,#E05A94);--c6:light-dark(#8A6D1F,#C7A24A);--c0:light-dark(#8A93A0,#7F8896)}
+.rz2003-chart{position:relative}
+.rz2003-chart svg{display:block;max-width:100%;height:auto;overflow:visible}
+.rz2003-chart .ax{font:500 12px/1 var(--f-num);fill:var(--ink-3)}
+.rz2003-chart .gl{stroke:var(--grid);stroke-width:1}
+.rz2003-chart .zero{stroke:var(--ink-4);stroke-width:1}
+.rz2003-chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.rz2003-chart .wash{opacity:.09;stroke:none}
+.rz2003-chart .ld{fill:none;stroke-width:1;opacity:.55}
+.rz2003-chart .el{font:500 12.5px/1 var(--f-num);fill:var(--ink-2);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.rz2003-chart .el tspan{font-weight:600;fill:var(--ink)}
+.rz2003-chart .ed,.rz2003-chart .hv circle{stroke:var(--surface);stroke-width:2}
+.rz2003-chart .hv line{stroke:var(--ink-4);stroke-width:1}
+.rz2003-chart .rz2003-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:0 0 .7rem;font-size:.84rem;color:var(--ink-2)}
+.rz2003-chart .rz2003-legend i{display:inline-block;width:.95rem;height:3px;border-radius:2px;margin-right:.4rem;vertical-align:.26em}
+.rz2003-chart .rz2003-legend b{font-family:var(--f-num);font-weight:600;color:var(--ink)}
+.rz2003-tip{position:absolute;z-index:5;pointer-events:none;min-width:9.5rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);box-shadow:0 6px 18px rgba(6,14,28,.14);font-size:.82rem;line-height:1.6;color:var(--ink-2);white-space:nowrap}
+.rz2003-tip b{display:block;margin-bottom:.15rem;font-family:var(--f-num);font-weight:600;color:var(--ink-3)}
+.rz2003-tip span{display:flex;align-items:center;gap:.45rem}
+.rz2003-tip span i{flex:none;width:.8rem;height:3px;border-radius:2px}
+.rz2003-tip span em{margin-left:auto;padding-left:1rem;font:600 .9rem/1.6 var(--f-num);color:var(--ink)}
+.rz2003-chart .bars path{transition:opacity .12s}
+.rz2003-chart .bars .past{opacity:.42}.rz2003-chart .bars .dim{opacity:.2}.rz2003-chart .bars .on path{opacity:1}
+.rz2003-tl-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));gap:0 3rem}
+.rz2003-tl-legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:0 0 .6rem;font-size:.8rem;color:var(--ink-2)}
 .rz2003-tl-legend i{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:.35rem;vertical-align:-.05em}
 .rz2003-tl-links{display:flex;flex-wrap:wrap;gap:.5rem;margin:.2rem 0 1.4rem}
 .rz2003-tl-links a{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:.3rem .9rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);text-decoration:none;font-size:.9rem}
 .rz2003-tl-links a:hover{border-color:var(--accent)}
-.rz2003-tl-links a.lib{border-color:var(--accent);font-weight:600}
+.rz2003-tl-links a[data-lib]{border-color:color-mix(in srgb,var(--lc) 45%,transparent);color:var(--lc)}.rz2003-tl-links a.lib{font-weight:600}
+.rz2003-tw a[data-lib]{color:var(--lc)}
 .rz2003-tl-map svg{display:block;width:100%;height:auto}
 .rz2003-tl-map path{fill:var(--m0);stroke:var(--surface);stroke-width:.4}
 .rz2003-tl-map a path:hover{stroke:var(--ink);stroke-width:.9}
@@ -67,7 +113,7 @@
 .rz2003-tl-cmp th a:hover{color:var(--accent)}
 .rz2003-tl-cmp th.tot,.rz2003-tl-cmp td.tot{background:var(--surface-2);font-weight:600}
 .rz2003-tl-cmp th.sb,.rz2003-tl-cmp td.sb{color:var(--ink-3);font-size:.84rem}
-.rz2003-tl-cmp .nil{color:var(--ink-4)}
+.rz2003-tl-cmp .nil{color:var(--ink-3)}
 .rz2003-tl-cmp td:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
 .rz2003-hero .rz2003-tl-map{margin:0;padding:0;border:0}
 .rz2003-hero .rz2003-tl-map h3{display:none}
@@ -127,6 +173,7 @@
   <header class="rz2003-bar" data-ryantey2003="bar">
     <button class="rz2003-menu" id="menuBtn" type="button" aria-label="打开目录" title="打开目录" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a class="rz2003-logo rz2003-bar-logo" href="#/" data-ryantey2003="bar-logo" aria-label="RYANZZY 贸易库 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">贸易库</span></a>
+    <a class="rz2003-sign" href="#/" data-lib="trade" data-ryantey2003="sign" aria-label="贸易库 · 首页"><i aria-hidden="true">贸</i><b>贸易库</b></a>
     <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
     <button class="rz2003-theme" id="themeBtn" type="button" aria-pressed="false" data-ryantey2003="theme"></button>
   </header>
@@ -217,32 +264,129 @@ const extLink = (lib, hash, label, cls) => '<a class="' + (cls || "") + '" href=
 
 /* ---------- charts (inline SVG, a fixed width that scales with the column) ---------- */
 function niceMax(v){ if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
-function axes(W, H, L, B, max, fmt, labels){
-  let s = ""; for (let k = 0; k <= 4; k++) { const y = 8 + (H - 8 - B) * (1 - k / 4); s += '<line class="gl" x1="' + L + '" x2="' + (W - 6) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + esc(fmt(max * k / 4)) + "</text>"; }
-  const n = labels.length, bw = (W - L - 6) / Math.max(1, n), step = Math.max(1, Math.ceil(n / 9));
-  labels.forEach((l, i) => { if ((n - 1 - i) % step === 0) s += '<text x="' + (L + bw * (i + .5)) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(l) + "</text>"; });
-  return s;
-}
-// bars, optionally stacked: series [{n, c, y}]
+/* ---------- line charts (ryantey2003): one module, the same text in the cost and trade libraries — change both ----------
+   Drawn at the real pixel width of its box, so text stays 12px and lines 2px on any screen; redrawn when the box changes.
+   Lines carry no dots; each ends in one dot with its name and latest value beside it, so the eye needs no legend.
+   RZPLOT.line({w, ser: [{n, c, p: [[ms, value, "label"]…]}], fmt, h}) → {html, geo} */
+const RZPLOT = (() => {
+  const cv = document.createElement("canvas").getContext("2d"), DAY = 864e5;
+  const FONT = '"IBM Plex Sans Condensed","MiSans","Noto Sans SC","PingFang SC",system-ui,sans-serif';
+  const tw = (s, w) => { cv.font = (w || 500) + " 12.5px " + FONT; return cv.measureText(s).width; };
+  const e = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const nice = r => { const p = Math.pow(10, Math.floor(Math.log10(r || 1))), f = r / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
+  function yAxis(v0, v1, n){
+    if (v0 > 0 && v0 < (v1 - v0) * 0.6) v0 = 0;
+    if (v1 === v0) { const d = (Math.abs(v0) || 1) * 0.1; v0 -= d; v1 += d; }
+    const step = nice((v1 - v0) / n), lo = Math.floor(v0 / step + 1e-9) * step, hi = Math.ceil(v1 / step - 1e-9) * step, ticks = [];
+    for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : v);
+    let dec = 0; while (dec < 6 && Math.abs(step * Math.pow(10, dec) - Math.round(step * Math.pow(10, dec))) > 1e-6) dec++;
+    return {lo, hi, ticks, tick: v => v.toLocaleString("en-US", {minimumFractionDigits: dec, maximumFractionDigits: dec})};
+  }
+  // calendar ticks: month starts (January prints the year), or month-day for short spans; yearly data gets its own years
+  function xAxis(ser, t0, t1, w){
+    const labels = [...new Set(ser.flatMap(s => s.p.map(p => String(p[2]))))], span = (t1 - t0) / DAY, max = Math.max(2, Math.floor(w / 74)), out = [];
+    if (labels.every(l => /^\d{4}$/.test(l))) return labels.sort().map(l => [Date.UTC(+l, 6, 1), l]);
+    if (span <= 100) {
+      const st = [1, 2, 3, 7, 14, 28].find(s => span / s <= max) || 56;
+      for (let t = t1; t >= t0 - DAY / 2; t -= st * DAY) { const d = new Date(t); out.unshift([t, String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0")]); }
+      return out;
+    }
+    const mid = labels.every(l => /^\d{4}-\d{2}$/.test(l)) ? 15 : 1, a = new Date(t0), b = new Date(t1);
+    const m0 = a.getUTCFullYear() * 12 + a.getUTCMonth(), m1 = b.getUTCFullYear() * 12 + b.getUTCMonth(), st = [1, 2, 3, 6, 12, 24, 60].find(s => (m1 - m0) / s <= max) || 120;
+    for (let m = Math.ceil(m0 / st) * st; m <= m1; m++) { if (m % st) continue; const t = Date.UTC(Math.floor(m / 12), m % 12, mid); if (t < t0 - DAY || t > t1 + DAY) continue; out.push([t, m % 12 ? m % 12 + 1 + "月" : String(Math.floor(m / 12)), m]); }
+    if (out.length && out[0][2] % 12) out[0][1] = String(Math.floor(out[0][2] / 12)).slice(2) + "年" + out[0][1];
+    return out;
+  }
+  function line(o){
+    const ser = o.ser.filter(s => s.p.length), W = Math.max(280, Math.round(o.w)), narrow = W < 560, H = o.h || (narrow ? 230 : W < 760 ? 270 : 310), T = 14, B = 28, fmt = o.fmt;
+    if (!ser.length) return {html: '<div class="rz2003-empty">没有数据</div>', geo: null};
+    const ts = ser.flatMap(s => s.p.map(p => p[0])), vs = ser.flatMap(s => s.p.map(p => p[1]));
+    let t0 = Math.min(...ts), t1 = Math.max(...ts); if (t1 === t0) { t0 -= DAY * 15; t1 += DAY * 15; }
+    const Y = yAxis(Math.min(...vs), Math.max(...vs), H < 250 ? 3 : 4), ends = ser.map(s => s.p[s.p.length - 1]);
+    const one = ser.length === 1, direct = one || (!narrow && ser.length <= 6);
+    const L = Math.ceil(Math.max(...Y.ticks.map(v => tw(Y.tick(v))))) + 14;
+    const R = direct ? Math.min(Math.ceil(Math.max(...ser.map((s, i) => (one ? 0 : tw(s.n) + 7) + tw(fmt(ends[i][1]), 600)))) + 26, W * 0.3) : 14;
+    const x = t => L + (t - t0) / (t1 - t0) * (W - L - R), y = v => T + (Y.hi - v) / (Y.hi - Y.lo) * (H - T - B), f = n => n.toFixed(1);
+    let g = Y.ticks.map(v => '<line class="' + (v === 0 && Y.lo < 0 ? "zero" : "gl") + '" x1="' + L + '" x2="' + f(W - R) + '" y1="' + f(y(v)) + '" y2="' + f(y(v)) + '"/><text class="ax" x="' + (L - 9) + '" y="' + f(y(v) + 4) + '" text-anchor="end">' + Y.tick(v) + "</text>").join("");
+    g += xAxis(ser, t0, t1, W - L - R).map(([t, l]) => { const px = Math.min(Math.max(x(t), L), W - R), hw = tw(l) / 2; return '<text class="ax" x="' + f(Math.min(Math.max(px, L + hw), W - R - (direct ? 0 : hw))) + '" y="' + (H - 7) + '" text-anchor="middle">' + l + "</text>"; }).join("");
+    let m = "";
+    if (one && ser[0].p.length > 1) m += '<path class="wash" fill="' + ser[0].c + '" d="M' + f(x(ser[0].p[0][0])) + " " + (H - B) + ser[0].p.map(p => "L" + f(x(p[0])) + " " + f(y(p[1]))).join("") + "L" + f(x(ends[0][0])) + " " + (H - B) + 'Z"/>';
+    m += ser.map(s => '<path class="ln" style="stroke:' + s.c + '" d="' + s.p.map((p, k) => (k ? "L" : "M") + f(x(p[0])) + " " + f(y(p[1]))).join("") + '"/>').join("");
+    // names and latest values at the line ends; pushed apart when the ends sit close, with a short leader back to the line
+    if (direct) {
+      const lab = ser.map((s, i) => ({s, p: ends[i], y0: y(ends[i][1]), y: y(ends[i][1])})).sort((a, b) => a.y0 - b.y0), gap = 18;
+      for (let i = 1; i < lab.length; i++) lab[i].y = Math.max(lab[i].y, lab[i - 1].y + gap);
+      const over = lab[lab.length - 1].y - (H - B - 2); if (over > 0) { lab[lab.length - 1].y -= over; for (let i = lab.length - 2; i >= 0; i--) lab[i].y = Math.min(lab[i].y, lab[i + 1].y - gap); }
+      m += lab.map(l => { const ex = x(l.p[0]), lx = W - R + 18, off = Math.abs(l.y - l.y0) > 3 || ex < W - R - 6;
+        return (off ? '<path class="ld" style="stroke:' + l.s.c + '" d="M' + f(ex + 5) + " " + f(l.y0) + "L" + f(Math.max(ex + 5, W - R + 6)) + " " + f(l.y0) + "L" + f(lx - 3) + " " + f(l.y) + '"/>' : "") +
+          '<text class="el" x="' + f(lx) + '" y="' + f(l.y + 4.5) + '">' + (one ? "" : e(l.s.n) + " ") + "<tspan>" + e(fmt(l.p[1])) + "</tspan></text>"; }).join("");
+    }
+    m += ser.map((s, i) => '<circle class="ed" cx="' + f(x(ends[i][0])) + '" cy="' + f(y(ends[i][1])) + '" r="4" fill="' + s.c + '"/>').join("");
+    const lg = !direct ? '<div class="rz2003-legend">' + ser.map((s, i) => '<span><i style="background:' + s.c + '"></i>' + e(s.n) + " <b>" + e(fmt(ends[i][1])) + "</b></span>").join("") + "</div>" : "";
+    const hv = '<g class="hv" hidden><line y1="' + T + '" y2="' + (H - B) + '"/>' + ser.map(s => '<circle r="4" fill="' + s.c + '"/>').join("") + "</g>";
+    return {html: lg + '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + e(o.label || "走势图") + '"' + (o.attr || "") + ">" + g + m + hv + '<rect width="' + W + '" height="' + H + '" fill="transparent"/></svg><div class="rz2003-tip" hidden></div>',
+      geo: {W, ser, fmt, x, y, inv: px => t0 + (px - L) / (W - L - R) * (t1 - t0)}};
+  }
+  // the pointer's nearest date: a hairline, a dot on every line, one readout for all lines (largest value first)
+  function hover(svg, geo, clientX){
+    const box = svg.getBoundingClientRect(), t = geo.inv((clientX - box.left) / box.width * geo.W); let best = null;
+    for (const s of geo.ser) for (const p of s.p) if (!best || Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
+    if (!best) return;
+    const g = svg.querySelector(".hv"), ln = g.querySelector("line"), px = geo.x(best[0]), rows = [];
+    g.removeAttribute("hidden"); ln.setAttribute("x1", px); ln.setAttribute("x2", px);
+    g.querySelectorAll("circle").forEach((c, i) => { const s = geo.ser[i], q = s.p.find(p => p[2] === best[2]);
+      if (q) { c.removeAttribute("hidden"); c.setAttribute("cx", px); c.setAttribute("cy", geo.y(q[1])); rows.push([q[1], s]); } else c.setAttribute("hidden", ""); });
+    show(svg, best[2], rows.sort((a, b) => b[0] - a[0]).map(([v, s]) => [s.c, s.n, geo.fmt(v)]), px / geo.W * box.width);
+  }
+  function show(svg, head, rows, left){
+    const tip = svg.parentNode.querySelector(".rz2003-tip"), w = svg.getBoundingClientRect().width; if (!tip) return;
+    tip.innerHTML = "<b>" + e(head) + "</b>" + rows.map(([c, n, v]) => '<span><i style="background:' + c + '"></i>' + e(n) + "<em>" + e(v) + "</em></span>").join(""); tip.hidden = false;
+    tip.style.left = Math.max(0, left + 14 + tip.offsetWidth > w ? left - tip.offsetWidth - 14 : left + 14) + "px"; tip.style.top = svg.offsetTop + 10 + "px";
+  }
+  function leave(svg){ const g = svg.querySelector(".hv"); if (g) g.setAttribute("hidden", ""); const tip = svg.parentNode.querySelector(".rz2003-tip"); if (tip) tip.hidden = true; }
+  return {line, hover, show, leave, nice, tw, e, yAxis};
+})();
+const CHART = [];   // this page's charts; drawn once the page is in place (they need the real width), redrawn on resize
+const plotBox = draw => { CHART.push({draw}); return '<div class="rz2003-chart" data-plot="' + (CHART.length - 1) + '"></div>'; };
+function drawPlots(){ document.querySelectorAll("#view [data-plot]").forEach(el => { const o = CHART[+el.dataset.plot]; if (!o || !el.clientWidth) return; Object.assign(o, o.draw(el.clientWidth)); el.innerHTML = o.html; }); }
+const ymOf = l => { const m = String(l).match(/^(\d{2,4})-(\d{2})/); return m ? {y: m[1].length === 2 ? 2000 + +m[1] : +m[1], m: +m[2]} : null; };
+const fullYm = l => { const d = ymOf(l); return d ? d.y + "-" + String(d.m).padStart(2, "0") : String(l); };
+// monthly columns, optionally stacked: series [{n, c, y}]; one series is drawn pale with the latest full month solid and labelled
 function barChart(labels, series, opt){
-  opt = opt || {}; const W = 720, H = opt.h || 230, L = 56, B = 24, n = labels.length, fmt = opt.fmt || moneyS;
-  const tot = labels.map((_, i) => series.reduce((s, se) => s + Math.max(0, se.y[i] || 0), 0)), max = niceMax(Math.max(0, ...tot)), bw = (W - L - 6) / Math.max(1, n);
-  let s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.label || "柱状图") + '">' + axes(W, H, L, B, max, fmt, labels);
-  for (let i = 0; i < n; i++) { let acc = 0; const x = L + bw * i + bw * .14, w = Math.max(1.5, bw * .72);
-    series.forEach(se => { const v = Math.max(0, se.y[i] || 0); if (!v) return; const h = (H - 8 - B) * v / max, y = H - B - (H - 8 - B) * (acc + v) / max; acc += v;
-      s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(0, h).toFixed(1) + '" fill="' + se.c + '"' + (opt.dim && opt.dim[i] ? ' class="dim"' : "") + "><title>" + esc(labels[i] + " · " + se.n + "：" + fmt(se.y[i]) + (opt.unit ? " " + opt.unit : "")) + "</title></rect>"; }); }
-  return s + "</svg>";
+  opt = opt || {}; const fmt = opt.fmt || moneyS, n = labels.length, dim = opt.dim || [], tick = v => fmt(v).replace(/(\.\d*?)0+(?=\D|$)/, "$1").replace(/\.(?=\D|$)/, "");
+  const tot = labels.map((_, i) => series.reduce((a, se) => a + Math.max(0, se.y[i] || 0), 0)); let last = n - 1; while (last > 0 && (dim[last] || !tot[last])) last--;
+  return plotBox(w => {
+    const W = Math.max(280, Math.round(w)), H = opt.h || (W > 760 ? 290 : 240), T = 22, B = 28, Y = RZPLOT.yAxis(0, Math.max(...tot, 0) || 1, 4), L = Math.ceil(Math.max(...Y.ticks.map(v => RZPLOT.tw(tick(v))))) + 14, R = 6;
+    const slot = (W - L - R) / Math.max(1, n), bw = Math.max(1.5, Math.min(24, slot * .7)), y = v => T + (H - T - B) * (1 - v / Y.hi), cx = i => L + slot * (i + .5), f = v => v.toFixed(1);
+    let g = Y.ticks.map(v => '<line class="' + (v ? "gl" : "zero") + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(y(v)) + '" y2="' + f(y(v)) + '"/><text class="ax" x="' + (L - 9) + '" y="' + f(y(v) + 4) + '" text-anchor="end">' + esc(tick(v)) + "</text>").join("");
+    const st = [1, 2, 3, 6, 12, 24].find(k => k * slot >= 44) || 36;
+    labels.forEach((l, i) => { const d = ymOf(l); if (d ? (d.m - 1) % st === 0 && (st <= 12 || d.y % (st / 12) === 0) : i % st === 0) g += '<text class="ax" x="' + f(cx(i)) + '" y="' + (H - 7) + '" text-anchor="middle">' + (d ? d.m === 1 ? d.y : d.m + "月" : esc(l)) + "</text>"; });
+    const cols = labels.map((_, i) => { let base = 0; const vis = series.map(se => Math.max(0, se.y[i] || 0)), topK = vis.reduce((a, v, k) => v > 0 ? k : a, -1);
+      return "<g>" + series.map((se, k) => { const v = vis[k]; if (!v) return ""; let y0 = y(base), y1 = y(base + v); base += v; if (k !== topK && y0 - y1 > 4) y1 += 2;
+        const x = cx(i) - bw / 2, r = k === topK ? Math.min(3, bw / 2, y0 - y1) : 0;
+        return '<path class="' + (dim[i] ? "dim" : series.length === 1 && i !== last ? "past" : "") + '" fill="' + se.c + '" d="M' + f(x) + " " + f(y0) + "V" + f(y1 + r) + (r ? "Q" + f(x) + " " + f(y1) + " " + f(x + r) + " " + f(y1) : "") + "H" + f(x + bw - r) + (r ? "Q" + f(x + bw) + " " + f(y1) + " " + f(x + bw) + " " + f(y1 + r) : "") + "V" + f(y0) + 'Z"/>'; }).join("") + "</g>"; }).join("");
+    const cap = tot[last] ? fmt(tot[last]) : "", hw = RZPLOT.tw(cap, 600) / 2;
+    const lab = cap ? '<text class="el" x="' + f(Math.min(cx(last), W - R - hw)) + '" y="' + f(y(tot[last]) - 7) + '" text-anchor="middle"><tspan>' + esc(cap) + "</tspan></text>" : "";
+    return {html: '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.label || "柱状图") + '">' + g + '<g class="bars">' + cols + "</g>" + lab + '<rect width="' + W + '" height="' + H + '" fill="transparent"/></svg><div class="rz2003-tip" hidden></div>',
+      bar: {W, n, at: px => Math.min(n - 1, Math.max(0, Math.floor((px - L) / slot))), cx, rows: i => [fullYm(labels[i]) + (dim[i] ? "（数据未齐）" : ""), series.map(se => [se.c, se.n, fmt(se.y[i] || 0) + (opt.unit ? " " + opt.unit : "")]).concat(series.length > 1 ? [["transparent", "合计", fmt(tot[i])]] : [])]}};
+  });
 }
 function lineChart(labels, series, opt){
-  opt = opt || {}; const W = 720, H = opt.h || 230, L = 56, B = 24, n = labels.length, fmt = opt.fmt || pfmt;
-  const all = series.flatMap(se => se.y.filter(v => v != null && isFinite(v))), max = niceMax(Math.max(0, ...all)), bw = (W - L - 6) / Math.max(1, n);
-  const X = i => L + bw * (i + .5), Y = v => 8 + (H - 8 - B) * (1 - v / max);
-  let s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.label || "折线图") + '">' + axes(W, H, L, B, max, fmt, labels);
-  series.forEach(se => { let d = "", pen = false; se.y.forEach((v, i) => { if (v == null || !isFinite(v)) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
-    s += '<path d="' + d + '" fill="none" stroke="' + se.c + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-    se.y.forEach((v, i) => { if (v != null && isFinite(v)) s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (n > 30 ? 1.6 : 2.6) + '" fill="' + se.c + '"><title>' + esc(labels[i] + " · " + se.n + "：" + fmt(v) + (opt.unit ? " " + opt.unit : "")) + "</title></circle>"; }); });
-  return s + "</svg>";
+  opt = opt || {}; const fmt = opt.fmt || pfmt;
+  const ser = series.map(se => ({n: se.n, c: se.c, p: se.y.map((v, i) => { const d = ymOf(labels[i]); return [d ? Date.UTC(d.y, d.m - 1, 15) : i * 864e5, v, fullYm(labels[i])]; }).filter(q => q[1] != null && isFinite(q[1]))}));
+  return plotBox(w => RZPLOT.line({w, ser, fmt, h: opt.h || (w > 760 ? 290 : 240), label: opt.label || "折线图"}));
 }
+const plotAt = ev => { const svg = ev.target.closest && ev.target.closest("[data-plot] > svg"); return svg ? [svg, CHART[+svg.parentNode.dataset.plot]] : []; };
+function plotMove(ev){
+  const [svg, o] = plotAt(ev); if (!o) return;
+  if (o.geo) return RZPLOT.hover(svg, o.geo, ev.clientX);
+  const box = svg.getBoundingClientRect(), i = o.bar.at((ev.clientX - box.left) / box.width * o.bar.W), gs = svg.querySelector(".bars").children;
+  for (let k = 0; k < gs.length; k++) gs[k].classList.toggle("on", k === i);
+  const [head, rows] = o.bar.rows(i); RZPLOT.show(svg, head, rows, o.bar.cx(i) / o.bar.W * box.width);
+}
+document.addEventListener("pointermove", plotMove); document.addEventListener("pointerdown", plotMove);
+document.addEventListener("pointerout", ev => { const [svg, o] = plotAt(ev); if (!o || svg.contains(ev.relatedTarget)) return; RZPLOT.leave(svg); svg.querySelectorAll(".bars .on").forEach(g => g.classList.remove("on")); });
+let plotT = 0; addEventListener("resize", () => { clearTimeout(plotT); plotT = setTimeout(drawPlots, 120); });
 const legend = series => '<div class="rz2003-tl-legend">' + series.map(se => '<span><i style="background:' + se.c + '"></i>' + esc(se.n) + "</span>").join("") + "</div>";
 const chartBox = (title, sub, svg, leg) => '<figure class="rz2003-tl-chart"><h3>' + esc(title) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</h3>" + (leg || "") + svg + "</figure>";
 const table = (head, rows, attrs) => '<div class="rz2003-tw"' + (attrs || "") + "><table><thead><tr>" + head.map(h => "<th>" + esc(h) + "</th>").join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
@@ -294,7 +438,7 @@ const polCards = list => '<div class="rz2003-tl-pol">' + list.map(x => { const t
 function smmCharts(list, limit){
   const ss = list.filter(s => arr(s.p).length).slice(0, limit || 8);
   return '<div class="rz2003-tl-grid2">' + ss.map(s => { const pts = s.p.slice(-24);
-    return chartBox(s.n, (s.u || "") + " · " + (s.f || "") + "度 · SMM", barChart(pts.map(q => q[0]), [{n: s.n, c: "var(--s4)", y: pts.map(q => +q[1])}], {fmt: v => nf0.format(v), unit: s.u || "", h: 190})); }).join("") + "</div>";
+    return chartBox(s.n, (s.u || "") + " · " + (s.f || "") + "度 · SMM", barChart(pts.map(q => q[0]), [{n: s.n, c: "var(--accent)", y: pts.map(q => +q[1])}], {fmt: v => nf0.format(v), unit: s.u || "", h: 190})); }).join("") + "</div>";
 }
 function xlSmm(list){ return list.length ? [{name: "SMM海关指标", rows: xlWide("期间", list.map(s => ({h: xlHead(s.n, s.u), p: s.p}))), freeze: {r: 1, c: 1}}] : []; }
 
@@ -356,7 +500,7 @@ function productPage(k, iso){
       ["最新月单价", pfmt(s.price) + " 美元/千克", "环比 " + sgn(ch(s.price, s.c.gk[s.l - 1] > 0 ? s.c.gv[s.l - 1] / s.c.gk[s.l - 1] : null))], ["近 12 个月", money(s.t12), "较前 12 个月 " + sgn(ch(s.t12, s.p12))]]
       .map(([l, v, d]) => '<div class="rz2003-metric"><div class="l">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="d">' + d + "</div></div>").join("") + "</section>";
     h += '<div class="rz2003-tl-grid2">' + chartBox("中国出口金额", "美元 · 月度 · GTT", barChart(labs, [{n: "出口金额", c: PCOL[k], y: s.c.v}], {dim})) +
-      chartBox("出口单价", "美元/千克 · GTT", lineChart(labs, [{n: "单价（美元/千克）", c: "var(--s8)", y: price}], {fmt: pfmt, unit: "美元/千克"}), legend([{n: "单价（美元/千克，剔除价格可疑的申报）", c: "var(--s8)"}])) + "</div>";
+      chartBox("出口单价", "美元/千克 · GTT · 剔除价格可疑的申报", lineChart(labs, [{n: "单价", c: PCOL[k], y: price}], {fmt: pfmt})) + "</div>";
     if (arr(p.subs).length) {   // 锂盐 → 碳酸锂 / 氢氧化锂 / 硫酸锂
       const sr = p.subs.map(sb => { const c = cols(cnx(sb.k), n), l = s.l; return {sb, c, m: c.v[l], m12: sumW(c.v, l - 11, l), p12: sumW(c.v, l - 23, l - 12), kg: c.kg[l], pr: c.gk[l] > 0 ? c.gv[l] / c.gk[l] : null}; });
       h += '<div class="rz2003-sec"><h2>分子项</h2><span>' + esc(p.n) + " 的海关编码</span></div>" + table(["子项", "HS", GM()[s.l], "环比", "近 12 个月", "较前 12 个月", "占比", "单价 美元/千克"],
@@ -412,8 +556,7 @@ function productCountry(p, iso){
       ["最新月单价", pfmt(price[l]) + " 美元/千克", "全部目的地 " + pfmt(tot.gk[l] > 0 ? tot.gv[l] / tot.gk[l] : null)]]
       .map(([a, b, d]) => '<div class="rz2003-metric"><div class="l">' + esc(a) + '</div><div class="v">' + esc(b) + '</div><div class="d">' + d + "</div></div>").join("") + "</section>";
     h += '<div class="rz2003-tl-grid2">' + chartBox("中国出口到" + nm, "美元 · 中国海关申报 · GTT", barChart(labs, [{n: "出口金额", c: PCOL[k], y: c.v}], {dim})) +
-      chartBox("单价", "美元/千克", lineChart(labs, [{n: "到" + nm, c: PCOL[k], y: price}, {n: "全部目的地", c: "var(--ink-4)", y: tot.gv.map((v, i) => tot.gk[i] > 0 ? v / tot.gk[i] : null)}], {unit: "美元/千克"}),
-        legend([{n: "到" + nm, c: PCOL[k]}, {n: "全部目的地", c: "var(--ink-4)"}])) + "</div>";
+      chartBox("单价", "美元/千克", lineChart(labs, [{n: "到" + nm, c: PCOL[k], y: price}, {n: "全部目的地", c: "var(--c0)", y: tot.gv.map((v, i) => tot.gk[i] > 0 ? v / tot.gk[i] : null)}], {})) + "</div>";
     sheets.push({name: "中国出口", rows: [["月份", "金额（美元）", "重量（千克）", "单价（美元/千克）"], ...GM().map((m, i) => [m, c.v[i] || null, c.kg[i] || null, price[i] == null ? null : +price[i].toFixed(4)])], freeze: {r: 1, c: 1}});
     const ir = imp(k, iso);
     if (ir.length) {
@@ -645,7 +788,7 @@ function about(){
     "<h3>三个库怎么连</h3><ul><li>产品用同一套编号（silicon、poly、wafer、cell、module、aux、inverter、ore、lithium、material、battery），国家用 ISO 三位代码，公司用短名。</li>" +
     "<li>贸易库：<code>#/p/产品</code>、<code>#/p/产品/国家</code>、<code>#/c/国家</code>、<code>#/co/公司</code>，加 <code>?m=2026-09</code> 看某个月。</li>" +
     "<li>「看成本」去成本库同一产品；「到岸成本」去成本库该产品到该国；「看资料」去知识库的环节、国家和财报页。</li>" +
-    "<li>三个网址用同一个密码；在任何一个库勾了「在这台设备记住」，另外两个打开就直接进。浅色 / 蓝色也一起切换。</li></ul>" +
+    "<li>三个网址用同一个密码；在任何一个库勾了「在这台设备记住」，另外两个打开就直接进。浅色 / 深色也一起切换。</li></ul>" +
     "<h3>更新</h3><p>GTT 每月 23 日抓数，腾道数据包更新后重新生成；每个工作日同步时检查，有变化才重新加密上传。</p></div>";
 }
 function searchPage(q){
@@ -678,7 +821,7 @@ function navHtml(){
   h += "<h4>说明</h4>" + link("#/about", "数据说明");
   return h;
 }
-const libsHtml = () => '<a href="' + LIBS.research + '" data-lib="research">知识库</a><a href="#/" aria-current="page">贸易库</a><a href="' + LIBS.cost + '" data-lib="cost">成本库</a>';
+const libsHtml = () => '<a href="' + LIBS.research + '" data-lib="research">知识库</a><a href="#/" aria-current="page" data-lib="trade">贸易库</a><a href="' + LIBS.cost + '" data-lib="cost">成本库</a>';
 
 /* ---------- routing ---------- */
 const menu = open => { document.body.classList.toggle("rz2003-menu-open", open); $("menuBtn").setAttribute("aria-expanded", String(open)); $("scrim").hidden = !open; };
@@ -687,7 +830,7 @@ function route(){
   const raw = location.hash.replace(/^#\/?/, ""), [path, query] = raw.split("?"), [kind, a, b] = decodeURIComponent(path).split("/");
   QS = Object.fromEntries(new URLSearchParams(query || ""));
   QM = (new URLSearchParams(query || "").get("m") || "").match(/^\d{4}-\d{2}$/) ? new URLSearchParams(query).get("m") : "";
-  XLS.length = 0; TI.mount = null; TI.active = "";
+  XLS.length = 0; CHART.length = 0; TI.mount = null; TI.active = "";
   let h, crumb = [];
   if (!kind) h = home();
   else if (kind === "p") { const p = prod(a); h = productPage(a, b); crumb = p ? [["#/p/" + a, p.n]].concat(b ? [["", cname(b)]] : []) : []; }
@@ -697,11 +840,11 @@ function route(){
   else if (kind === "about") { h = about(); crumb = [["", "数据说明"]]; }
   else if (kind === "q") { h = searchPage(a || ""); crumb = [["", "搜索"]]; }
   else h = notFound();
-  $("view").innerHTML = h;
-  $("crumb").innerHTML = '<a href="#/">贸易库</a>' + crumb.map(([href, t]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join("");
+  $("view").innerHTML = h; drawPlots();
+  $("crumb").innerHTML = (crumb.length ? '<a href="#/">首页</a>' : "<span>首页</span>") + crumb.map(([href, t]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join("");
   const navKey = "#/" + (kind === "p" && a ? "p/" + a : kind === "x" && a ? "x/" + a : kind || "");
   for (const el of $("nav").querySelectorAll("a[data-nav]")) { if (el.dataset.nav === navKey) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); }
-  document.title = (crumb.length ? crumb.map(c => c[1]).join(" · ") + " · " : "") + "Ryanzzy 贸易库";
+  document.title = "贸易库 · " + (crumb.length ? crumb.map(c => c[1]).join(" · ") + " · " : "") + "Ryanzzy";
   xlTables($("view"));
   if (TI.mount) { const m = TI.mount; TI.mount = null; m(); }
   menu(false); window.scrollTo(0, 0);
@@ -716,8 +859,8 @@ try { if (localStorage.getItem(SIDE_HIDDEN_KEY) === "1") document.body.classList
 const THEME_KEY = "rz2003-theme", darkMQ = matchMedia("(prefers-color-scheme: dark)");
 const themeNow = () => document.documentElement.dataset.theme || (darkMQ.matches ? "dark" : "light");
 const THEME_ICON = {dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
-                    light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" style="fill:#1E5FB3;stroke:#1E5FB3"/><path d="M12 4a8 8 0 0 1 0 16Z" style="fill:#8DB6FF;stroke:none"/></svg>'};
-function themeBtn(){ const d = themeNow() === "dark", bt = $("themeBtn"); bt.innerHTML = THEME_ICON[d ? "dark" : "light"]; bt.setAttribute("aria-pressed", String(d)); bt.title = d ? "换成浅色" : "换成蓝色"; bt.setAttribute("aria-label", "蓝色模式"); }
+                    light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" style="fill:#0B6672;stroke:#0B6672"/><path d="M12 4a8 8 0 0 1 0 16Z" style="fill:#63CBD3;stroke:none"/></svg>'};
+function themeBtn(){ const d = themeNow() === "dark", bt = $("themeBtn"); bt.innerHTML = THEME_ICON[d ? "dark" : "light"]; bt.setAttribute("aria-pressed", String(d)); bt.title = d ? "换成浅色" : "换成深色"; bt.setAttribute("aria-label", "深色模式"); }
 $("themeBtn").addEventListener("click", () => { const t = themeNow() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} themeBtn(); });
 darkMQ.addEventListener("change", themeBtn); themeBtn();
 // another library (or tab) changed the shared theme: follow it
