@@ -4,7 +4,7 @@
 Usage:  python3 tools/assemble_ryantey2003.py <ryanzzy-research checkout>
 
 The trade library shares the research site's look and plumbing. This copies, from the research site's index.html,
-the stylesheet, the crypto / unlock code, the Excel writer and the 腾道 / GTT trade intelligence app (tiMake), into
+the stylesheet, the crypto / unlock code, the Excel writer, the quick find (RZFIND) and the 腾道 / GTT trade intelligence app (tiMake), into
 tools/app_ryantey2003.src.html at its /*@@...@@*/ markers, and writes index.html. Rerun it after the research site
 changes those parts; the trade library's own pages live only in the .src.html file.
 """
@@ -49,7 +49,8 @@ def main(argv):
             if crypto.count(old) != 1:
                 sys.exit("crypto code changed; update the session-key patch: " + old[:40])
             crypto = crypto.replace(old, new)
-    parts = {"/*@@CSS@@*/": css, "/*@@CRYPTO@@*/": crypto, "/*@@XL@@*/": xl, "/*@@TI@@*/": ti}
+    find = between(r, "/* ---------- quick find and trail (shared by the three libraries)", "/* ryantey2003 · what the quick find can jump to in this library")   # RZFIND, the same block in all three libraries
+    parts = {"/*@@CSS@@*/": css, "/*@@CRYPTO@@*/": crypto, "/*@@XL@@*/": xl, "/*@@TI@@*/": ti, "/*@@FIND@@*/": find}
     for k, v in parts.items():
         if s.count(k) != 1:
             sys.exit("marker missing or repeated: " + k)

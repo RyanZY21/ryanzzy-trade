@@ -238,6 +238,36 @@ class TradeSiteTest(unittest.TestCase):
         self.assertIn("2099-01", p.locator("#synced").inner_text())
         p.goto(url + "#/x/gtt"); p.wait_for_selector("#ti-kpis .kpi", timeout=20000)
 
+    def test_quick_find_and_trail(self):
+        """ryantey2003 · the box in the top bar jumps to a product, a product × country, a country or a company here, and to whatever the
+        knowledge and cost libraries listed in this tab (RZFIND comes from the knowledge library through tools/assemble)."""
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            self.assertIn("RZFIND v1", f.read())
+        p = self.page(); p.goto(self.srv.url)
+        p.evaluate("""() => sessionStorage.setItem('rz2003-find-cost', JSON.stringify({v: 1, kid: 'testkid00001', t: [['TOPCon 183 组件 成本', '成本 0.62 元/W', '#/p/module/topcon-183', 'node', '']]}))""")
+        self.unlock(p)
+        p.keyboard.press("/"); self.assertEqual(p.evaluate("document.activeElement.id"), "q")
+        p.keyboard.type("组件"); p.wait_for_timeout(400)
+        rows = p.locator("#rzFind a")
+        self.assertIn("组件出口", rows.first.inner_text()); self.assertIn("环比", rows.first.inner_text())   # the latest month and its change, in the list
+        cost = p.locator("#rzFind a", has_text="TOPCon 183 组件 成本")
+        self.assertEqual(cost.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-cost/#/p/module/topcon-183"); self.assertEqual(cost.locator(".lb").inner_text(), "成")
+        p.keyboard.press("ArrowDown"); p.keyboard.press("Enter"); p.wait_for_timeout(600)
+        self.assertEqual(p.evaluate("location.hash"), "#/p/module")
+        self.assertEqual(p.evaluate("document.getElementById('q').value"), "")
+        p.locator("#view .rz2003-head h1 .rz2003-pin").click()
+        p.click("#q"); p.keyboard.type("隆基"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator("#rzFind a", has_text="隆基绿能").first.get_attribute("href"), "#/co/longi")
+        p.keyboard.press("Enter"); p.wait_for_timeout(600)   # nothing picked: the search page, as before
+        self.assertEqual(p.evaluate("decodeURIComponent(location.hash)"), "#/q/隆基")
+        self.assertFalse(p.is_visible("#rzFind"))
+        p.goto(self.srv.url + "#/"); p.wait_for_timeout(600)
+        self.assertIn("常用", p.inner_text(".rz2003-trail")); self.assertEqual(p.locator('.rz2003-trail a[href="#/p/module"]').count(), 1)
+        p.click("#hq"); p.wait_for_timeout(300); self.assertIn("常用", p.inner_text("#rzFind"))   # the home page's box is the same box
+        self.assertNotIn("ryantey2003", p.inner_text("body"))
+        p.click("#lockBtn"); p.wait_for_timeout(1500)
+        self.assertEqual(p.evaluate("Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter(k => /find|trail/.test(k))"), [])
+
     def test_month_parameter(self):
         p = self.page(); self.unlock(p, "#/p/module?m=2025-04")
         self.assertIn("最新月 2025-04", p.locator("#view").inner_text())

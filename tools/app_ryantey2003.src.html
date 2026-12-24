@@ -175,6 +175,7 @@
     <a class="rz2003-logo rz2003-bar-logo" href="#/" data-ryantey2003="bar-logo" aria-label="RYANZZY 贸易库 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">贸易库</span></a>
     <a class="rz2003-sign" href="#/" data-lib="trade" data-ryantey2003="sign" aria-label="贸易库 · 首页"><i aria-hidden="true">贸</i><b>贸易库</b></a>
     <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
+    <label class="rz2003-search" id="topSearch" data-ryantey2003="find"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="找产品、国家、公司、价格（三个库都搜，按 / ）" autocomplete="off" aria-label="搜索和快速查找"></label>
     <button class="rz2003-theme" id="themeBtn" type="button" aria-pressed="false" data-ryantey2003="theme"></button>
   </header>
   <main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
@@ -450,12 +451,12 @@ function home(){
   const nC = Object.values(tot).filter(v => v > 0).length, nCo = new Set(L.td.rows.map(r => L.td.ex[r[4]].k).filter(k => k[0] !== "~")).size;
   let h = '<section class="rz2003-hero" data-ryantey2003="hero"><div><h1>光储贸易库</h1>' +
     '<p class="rz2003-lede">' + prods().length + " 个产品、" + nC + " 个国家与地区、" + nCo + " 家公司：中国光储产品出口到哪里、谁在出口、各国从中国买多少。</p>" +
-    '<form class="rz2003-hs" id="heroSearch" role="search"><input id="hq" type="search" placeholder="输入产品、国家或公司" aria-label="搜索" autocomplete="off"><button type="submit">搜索 →</button></form>' +
+    '<form class="rz2003-hs" id="heroSearch" role="search"><input id="hq" type="search" placeholder="输入产品、国家、公司或价格" aria-label="搜索和快速查找" autocomplete="off"><button type="submit">搜索 →</button></form>' +
     '<div class="rz2003-often"><span>常查：</span>' + OFTEN_T.map(([t, hf]) => '<a href="' + hf + '">' + esc(t) + "</a>").join("") + "</div>" +
     '<div class="rz2003-asof">GTT 中国出口截至 ' + esc(Object.values(L.asof.gttCn || {}).sort().pop() || "") + " · 腾道截至 " + esc(L.asof.tendata) + " · SMM 取数 " + esc(L.asof.smm) + "</div>" +
     "</div>" + worldMap(tot, iso => "#/c/" + iso, "中国光储产品出口目的地（近 12 个月）") + "</section>";
   h += '<section class="rz2003-kpis" aria-label="贸易概况">' + [[nf1.format(pv / 1e8), "亿美元 · 光伏出口近 12 个月", "#/c?ch=pv"], [nf1.format(li / 1e8), "亿美元 · 锂出口近 12 个月", "#/c?ch=li"], [nC, "个国家与地区", "#/c"], [nCo, "家公司", "#/co"], [arr(L.policy).length, "条贸易政策", "#/about"]]
-    .map(([v, l, hf]) => '<a class="rz2003-kpi" href="' + hf + '"><b>' + esc(String(v)) + "</b><span>" + esc(l) + " ↗</span></a>").join("") + "</section>";
+    .map(([v, l, hf]) => '<a class="rz2003-kpi" href="' + hf + '"><b>' + esc(String(v)) + "</b><span>" + esc(l) + " ↗</span></a>").join("") + "</section>" + RZFIND.trailHtml(8);
   const xl = [];
   h += '<div class="rz2003-head rz2003-tl-homehead"><h2>11 个产品</h2>' + xlBtn(() => XLHOME()) + "</div>";
   for (const chn of ["pv", "ess"]) {
@@ -809,6 +810,43 @@ function searchPage(q){
 }
 const notFound = () => '<div class="rz2003-empty">没有这一页。<a href="#/">回首页</a></div>';
 
+/*@@FIND@@*/
+/* ryantey2003 · what the quick find can jump to in this library, and where it is hooked in (RZFIND comes from the knowledge library's index.html) */
+const libUrl = n => location.pathname.includes("/ryanzzy-") ? new URL("../ryanzzy-" + n + "/", location.href).href : LIBS[n];
+function findTargets(){
+  const out = [], add = (label, hint, hash, kind, words) => out.push([String(label), hint || "", hash, kind, words || ""]);
+  const arrow = x => x == null || !isFinite(x) ? "" : (x >= 0 ? " ▲" : " ▼") + Math.abs(x * 100).toFixed(1) + "%";
+  add("国家对比", "各国从中国买多少，按产品排", "#/c", "page", "国家 目的地 排名 贸易库"); add("公司对比", "中国主要出口企业", "#/co", "page", "企业 出口商 排名");
+  for (const [k, pl] of Object.entries(PLAT)) add(pl.n + "贸易情报平台", pl.lead || "", "#/x/" + k, "page", pl.full + " 明细 筛选 桑基");
+  add("贸易库数据说明", "三个来源各管什么、截至哪个月", "#/about", "page", "口径 来源");
+  for (const p of prods()) { const s = p.gtt ? prodSum(p.k) : null, words = chainName(p.chain) + " 出口 进口 贸易 HS " + arr(p.hs).join(" ") + " " + arr(p.subs).map(x => x.n).join(" ");
+    add(p.n + "出口", s ? GM()[s.l] + " " + money(s.v) + " · 环比" + arrow(s.mom) + " · 同比" + arrow(s.yoy) : "SMM 海关数据", "#/p/" + p.k, "node", words);
+    if (s) for (const d of s.dest.slice(0, 12)) if (d.m12 > 0) add(p.n + " → " + cname(d.iso), "近 12 个月 " + money(d.m12) + (d.sh != null ? " · 占 " + (d.sh * 100).toFixed(1) + "%" : ""), "#/p/" + p.k + "/" + d.iso, "price", "出口 " + d.iso + " " + cregion(d.iso)); }
+  for (const [iso, c] of Object.entries(S.L.countries)) if (c[0]) add(c[0], (c[2] ? c[2] + " · " : "") + "从中国进口", "#/c/" + iso, "geo", iso + " " + (c[1] || ""));
+  for (const c of S.L.companies) add(c.zh, (c.a_code ? c.a_code + " · " : "") + "出口去向", "#/co/" + c.id, "co", (c.en || "") + " " + c.id);
+  return out;
+}
+// ryantey2003 · how fresh the data is, in this device's own clock, and when the next prices land (the SMM refresh goes online about 13:15 Kuala Lumpur time on weekdays)
+const rzPad = n => String(n).padStart(2, "0");
+const rzWhen = iso => { const d = new Date(iso); return isNaN(d) ? "" : rzPad(d.getMonth() + 1) + "-" + rzPad(d.getDate()) + " " + rzPad(d.getHours()) + ":" + rzPad(d.getMinutes()); };
+const rzSmmAt = () => { const d = new Date(Date.UTC(2026, 0, 5, 5, 15)); return rzPad(d.getHours()) + ":" + rzPad(d.getMinutes()); };
+let findOnce = false;
+function findPublish(){
+  RZFIND.init({lib: "trade", sites: {research: libUrl("research"), cost: libUrl("cost")}, kid: S.kid}); RZFIND.publish(findTargets()); RZFIND.attach($("q"));
+  if (!findOnce) { findOnce = true;   // Enter with nothing picked in the list: the search page (products, countries, companies, policies)
+    $("q").addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.defaultPrevented && !ev.isComposing) { const v = $("q").value.trim(); if (v) { RZFIND.close(); location.hash = "#/q/" + encodeURIComponent(v); } } }); }
+}
+const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+function findAfter(kind){
+  RZFIND.attach($("hq")); RZFIND.land($("view"));
+  const h1 = document.querySelector("#view .rz2003-head h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : "", hash = location.hash;
+  if (kind !== "q") $("q").value = "";
+  if (kind === "q" || !kind || !title || hash.length < 3) return;
+  RZFIND.visit(hash, title);
+  if (!h1.querySelector(".rz2003-pin")) h1.insertAdjacentHTML("beforeend", '<button type="button" class="rz2003-pin" data-pin data-lib="trade" aria-pressed="' + RZFIND.pinned(hash) + '" title="设为常用：在搜索框和首页一点就到" aria-label="设为常用">' + PIN_SVG + "</button>");
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-pin]"); if (!b) return; const h1 = b.closest("h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : ""; b.setAttribute("aria-pressed", RZFIND.pin(location.hash, title)); });
+
 /* ---------- directory ---------- */
 function navHtml(){
   let i = 0;
@@ -848,6 +886,7 @@ function route(){
   xlTables($("view"));
   if (TI.mount) { const m = TI.mount; TI.mount = null; m(); }
   menu(false); window.scrollTo(0, 0);
+  findAfter(kind);
 }
 window.addEventListener("hashchange", route);
 $("view").addEventListener("submit", ev => { if (ev.target.id !== "heroSearch") return; ev.preventDefault(); const v = $("hq").value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); });
@@ -867,15 +906,18 @@ darkMQ.addEventListener("change", themeBtn); themeBtn();
 addEventListener("storage", ev => { if (ev.key === THEME_KEY) { if (ev.newValue === "light" || ev.newValue === "dark") document.documentElement.dataset.theme = ev.newValue; else delete document.documentElement.dataset.theme; themeBtn(); } });
 $("menuBtn").addEventListener("click", () => wide() ? sideHidden(false, true) : menu(!document.body.classList.contains("rz2003-menu-open")));
 $("sideFold").addEventListener("click", () => wide() ? sideHidden(true, true) : menu(false));
-$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION_STORE); } catch (e) {} location.hash = ""; location.reload(); });
+$("lockBtn").addEventListener("click", () => { RZFIND.forget(); try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION_STORE); } catch (e) {} location.hash = ""; location.reload(); });
 $("refreshBtn").addEventListener("click", async () => {
   const bt = $("refreshBtn"); bt.disabled = true; bt.textContent = "正在刷新…";
   try { const key = await fetchJson(FILES.key); if (key.kid !== S.kid) { location.reload(); return; }
-    const box = await fetchJson(FILES.data); S.L = JSON.parse(await unseal(S.dataKey, box)); S.pages.clear(); for (const k of Object.keys(TI.apps)) delete TI.apps[k]; showSynced(); renderTicker(); route(); bt.textContent = "已刷新"; }
+    const was = JSON.stringify(S.L.asof), box = await fetchJson(FILES.data); S.L = JSON.parse(await unseal(S.dataKey, box)); S.pages.clear(); for (const k of Object.keys(TI.apps)) delete TI.apps[k]; showSynced(); renderTicker(); findPublish(); route();
+    const same = was === JSON.stringify(S.L.asof); bt.textContent = same ? "已是最新" : "已刷新";
+    if (same) { showSynced("已经是最新的。GTT 每月 23 日后更新，SMM 海关数据每个工作日 " + rzSmmAt() + " 后更新。"); setTimeout(() => showSynced(), 9000); } }
   catch (e) { bt.textContent = "刷新失败"; }
   setTimeout(() => { bt.disabled = false; bt.textContent = "刷新"; }, 1400);
 });
-const showSynced = () => { $("synced").textContent = "数据截至 " + (S.L.updated || ""); };
+// what each source reaches: GTT (China's own export declarations), 腾道, SMM customs series; GTT is pulled on the 23rd of each month
+const showSynced = note => { const a = S.L.asof || {}; $("synced").innerHTML = note ? esc(note) : "数据截至 " + esc(S.L.updated || "") + "<br>GTT 到 " + esc(Object.values(a.gttCn || {}).sort().pop() || a.gtt || "") + "，腾道到 " + esc(a.tendata || "") + "<br>GTT 每月 23 日后更新"; };
 
 /* export tape (same look as the research site's price tape): each product's latest month and change on the month before */
 function renderTicker(){
@@ -898,7 +940,7 @@ async function enter(data){
   $("libs").innerHTML = libsHtml(); $("nav").innerHTML = navHtml(); showSynced(); renderTicker();
   const w = S.who && S.who.s !== "owner" ? S.who : null;
   $("who").hidden = !w; if (w) $("who").innerHTML = "访客 <b>" + esc(w.n || "未署名") + "</b>" + (w.x ? "<br>密码有效至 " + esc(w.x) : "");
-  $("lock").hidden = true; $("app").hidden = false; document.body.dataset.page = "app"; route();
+  $("lock").hidden = true; $("app").hidden = false; document.body.dataset.page = "app"; findPublish(); route();
 }
 
 /* ---------- lock screen ---------- */

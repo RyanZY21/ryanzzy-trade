@@ -147,83 +147,271 @@ a{color:var(--blue)}
 .rz2003-ti-tip b{font-weight:650}
 .rz2003-ti-tip .r{display:flex;justify-content:space-between;gap:.9rem}
 @media (max-width:720px){.rz2003-ti .fg input{width:9rem}.rz2003-ti .kpi{padding-left:0;border-left:0}}
-/* ryantey2003 · 成本拆解: a tree read top to bottom (组件 → its items; 电池片 → its items; 硅片 → 硅料 …), branches drawn as
-   curves whose width is the share of the parent's cost, nodes and branches tinted by change; the date slider, the date picker
-   and the price sliders repaint in place */
-:root{--ct-ln:light-dark(#B9C4D4,#3B5078)}
-.ct-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.1rem;margin:1rem 0 1.3rem;font-size:.9rem;color:var(--ink-2)}
+/* ryantey2003 · 成本拆解: a tree read top to bottom. The stages (组件 ← 电池片 ← 硅片) are cards on one straight trunk in the
+   middle, their other cost items hang on both sides as plain figures; every branch is a band as wide as its share of the
+   cost above it. Changes tint the item, its branch and the trunk (red up, green down). The price sliders stand beside the
+   tree where there is room, below it otherwise. Everything repaints in place. */
+:root{--ct-ln:light-dark(#C6D2E4,#2F476F);--ct-tk:light-dark(#8FB1DF,#4A74B4)}
+.ct-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.2rem;margin:0 0 .7rem;color:var(--ink-2)}
+.ct-top p{margin:0}
+.ct-note{font-size:max(12px,.86rem)}.ct-note[open]{flex-basis:100%}
+.ct-note summary{display:inline-block;cursor:pointer;color:var(--blue)}
+.ct-note p{margin:.2rem 0 .2rem;max-width:62rem;line-height:1.6}
+.ct-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.1rem;margin:.7rem 0 1.2rem;font-size:.9rem;color:var(--ink-2)}
 .ct-seg{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.ct-seg .lab{padding:0 .6rem;font-size:.8rem;color:var(--ink-3)}
-.ct-seg a,.ct-seg button{padding:.32rem .75rem;font:inherit;font-size:.86rem;color:var(--ink-2);background:var(--surface);border:0;border-left:1px solid var(--line);text-decoration:none;cursor:pointer}
+.ct-seg .lab{padding:0 .6rem;font-size:max(12px,.8rem);color:var(--ink-3)}
+.ct-seg :is(a,button):focus-visible{outline-offset:-2px}
+.ct-ctl .rz2003-chip,.ct-sim .rz2003-chip{font-size:max(12px,.84rem)}
+.ct-seg a,.ct-seg button{padding:.32rem .75rem;font:inherit;font-size:max(12px,.86rem);color:var(--ink-2);background:var(--surface);border:0;border-left:1px solid var(--line);text-decoration:none;cursor:pointer}
 .ct-seg > a:first-child{border-left:0}
 .ct-seg [aria-current="true"],.ct-seg [aria-pressed="true"]{background:var(--blue-soft);color:var(--blue);font-weight:600}
-.ct-time{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;min-width:0}
-.ct-time input[type=range]{flex:1 1 10rem;min-width:6rem;max-width:36rem;accent-color:var(--blue)}
-.ct-time output{font-size:.84rem;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-time{flex:1 1 34rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;min-width:0}
+.ct-time input[type=range]{flex:1 1 5rem;min-width:6rem;max-width:36rem;accent-color:var(--blue)}
+.ct-time output{font-size:max(12px,.84rem);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ct-time input[type=date]{flex:none;font:inherit;font-size:.86rem;padding:.26rem .5rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums;color-scheme:inherit}
 .ct-time .rz2003-chip{flex:none}
-.ct-main{margin-bottom:1.5rem}
-.ct-tree{position:relative;overflow-x:auto;padding:.2rem 0 .6rem}
+.ct-wrap{container:ct / inline-size;margin-bottom:1.6rem}
+.ct-body{display:grid;grid-template:"tree" "sim" "det" / minmax(0,1fr);gap:1.4rem 0}
+.ct-main{grid-area:tree}.ct-sim{grid-area:sim}#ctDetail{grid-area:det}
+.ct-tree{position:relative;padding:.2rem 0 .4rem;--cw:15.5rem;--lw:6.6rem}
+/* .side / .one / .tight: ctFit() picks what the items need, not only what the window is wide */
+.ct-body.side{--sw:17.5rem;grid-template:"sim tree" auto "sim det" 1fr / var(--sw) minmax(0,1fr);column-gap:2rem}
+.ct-body.side .ct-sim{align-self:start;padding-right:1.4rem;border-right:1px solid var(--line)}
+@container ct (max-width:75.99rem){.ct-body.side{--sw:16rem;column-gap:1.5rem}.ct-body.side .ct-tree{--cw:14.8rem}}
 #ctLinks{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
-#ctLinks path{fill:none;stroke:var(--ct-ln);stroke-linecap:round;transition:stroke-width .28s ease,stroke .28s ease}
+#ctLinks path{fill:none;stroke:var(--ct-ln);transition:stroke .22s ease}
+#ctLinks path.tk{stroke:var(--ct-tk)}
 #ctLinks path.up{stroke:color-mix(in oklab,var(--up) var(--tl,0%),var(--ct-ln))}
 #ctLinks path.dn{stroke:color-mix(in oklab,var(--down) var(--tl,0%),var(--ct-ln))}
-#ctLinks path.new{stroke-dasharray:1;stroke-dashoffset:1;animation:ctDraw .45s ease .05s forwards}
-.ct-lv{position:relative;z-index:1;display:flex;justify-content:center;align-items:stretch;gap:5px;min-width:54rem;margin-top:3.1rem}
+#ctLinks path.fl{stroke:#fff;stroke-dasharray:12 34;opacity:0}
+.ct-tree.sim #ctLinks path.fl.go{opacity:.22;animation:ctFlow 1.5s linear infinite}   /* the change travels up the tree */
+@media (prefers-reduced-motion:reduce){.ct-tree.sim #ctLinks path.fl.go{opacity:0}}
+#ctLinks path.new{animation:ctFade .4s ease .1s both}
+.ct-lv{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) var(--cw) minmax(0,1fr);align-items:start;column-gap:.4rem;margin-top:2.7rem}
 .ct-lv:first-of-type{margin-top:0}
-.ct-lv[data-cap]::before{content:attr(data-cap);position:absolute;left:0;top:-2.3rem;font-size:.78rem;color:var(--ink-3);white-space:nowrap}
-.ct-nd{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.12rem;min-width:0;padding:.42rem .45rem .45rem;border:1px solid var(--line);border-radius:6px;
-  background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .28s ease,border-color .28s ease,box-shadow .15s ease}
-.ct-nd.leaf{flex:1 1 0;min-width:4rem;max-width:6.6rem}
-.ct-nd.stage{flex:0 0 10.8rem;border-color:var(--blue);border-width:1.5px}
-.ct-nd.root{flex:0 0 17rem;border-color:var(--blue);border-width:2px;padding:.55rem .8rem .6rem}
+.ct-sd{display:flex;min-width:0}
+.ct-sd.l{justify-content:flex-end}
+.ct-nd{position:relative;min-width:0;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .22s ease,box-shadow .15s ease}
+.ct-nd > *{pointer-events:none}   /* 回放 replaces what is inside a node while it is being pressed: the node itself takes the click */
+.ct-nd span,.ct-nd b,.ct-nd i,.ct-nd em{display:block;font-style:normal;white-space:nowrap}
+.ct-nd u{text-decoration:none}.ct-body.tight .ct-nd.leaf .n u{display:none}
+.ct-nd .rz2003-chg{display:block;min-height:1.35em;font-size:max(12px,.78rem);line-height:1.35;font-weight:600;color:var(--ink-2)}
+.ct-nd .rz2003-chg.up{color:color-mix(in srgb,var(--up) 55%,var(--ink))}.ct-nd .rz2003-chg.dn{color:color-mix(in srgb,var(--down) 55%,var(--ink))}
+/* an item: name, figure, share, change; no box until it changes, is pointed at or is selected */
+.ct-nd.leaf{flex:0 0 min(var(--lw),calc(100% / var(--n,4)));padding:.3rem 0 .25rem;border:solid transparent;border-width:0 1.5px;background-clip:padding-box}   /* --n: most items on one side of any row, so columns line up down the tree */
+.ct-nd.leaf .n{font-size:max(12px,.82rem);line-height:1.4;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis}
+.ct-nd.leaf .v{font:650 1.02rem/1.35 var(--f-num);color:var(--ink)}
+.ct-nd.leaf .s{font-size:max(12px,.76rem);line-height:1.35;color:var(--ink-3)}
+.ct-nd.leaf.mid{justify-self:center;width:9rem}
+.ct-nd.leaf.mid .n{font-size:.92rem;font-weight:600;color:var(--ink)}.ct-nd.leaf.mid .v{font-size:1.2rem}
+/* a stage: 成本 | 市场价 | 利润 in the same three columns on every card, so the trunk reads straight down */
+.ct-nd.stage{justify-self:center;width:100%;padding:.55rem .8rem .5rem;border:1px solid color-mix(in oklab,var(--blue) 45%,var(--line));background:var(--surface);text-align:left}
+.ct-nd.root{border-color:var(--blue)}
+.ct-nd.stage .hd{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.2rem}
+.ct-nd.stage .hd b{font:700 1.02rem/1.35 var(--f-body)}.ct-nd.root .hd b{font-size:1.15rem}
+.ct-nd.stage .hd i{display:flex;gap:.3em;min-width:0;font-size:max(12px,.78rem);color:var(--ink-3)}.ct-nd.stage .hd i em{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ct-nd.stage .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.ct-nd.stage .tri em{font-size:max(12px,.76rem);line-height:1.35;color:var(--ink-3)}
+.ct-nd.stage .tri b{font:700 1.06rem/1.3 var(--f-num);color:var(--ink)}.ct-nd.root .tri .c:first-child b{font-size:1.24rem;line-height:1.11}
+.ct-nd .tri b.neg{color:var(--up)}
 .ct-nd.up{background:color-mix(in oklab,var(--up) var(--t,0%),var(--surface))}
 .ct-nd.dn{background:color-mix(in oklab,var(--down) var(--t,0%),var(--surface))}
-.ct-nd.leaf.up{border-color:color-mix(in oklab,var(--up) 45%,var(--line))}.ct-nd.leaf.dn{border-color:color-mix(in oklab,var(--down) 45%,var(--line))}
-.ct-nd:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 30%,transparent)}
-.ct-nd.on{box-shadow:0 0 0 2px var(--blue)}
-.ct-nd span{display:flex;align-items:baseline;gap:.3rem;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ct-nd .l1{justify-content:space-between;font-size:.8rem;color:var(--ink-2)}
-.ct-nd .l1 b{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
-.ct-nd .l1 .sh{flex:none;font-style:normal;font-size:.74rem;color:var(--ink-2)}
-.ct-nd .l2{font-size:.84rem;color:var(--ink-2)}
-.ct-nd .l2 b{font:700 .98rem/1.2 var(--f-num);color:var(--ink)}
-.ct-nd .l3{font-size:.76rem;color:var(--ink-2);flex-wrap:wrap;gap:.05rem .7rem}
-.ct-nd .l3 b{font-weight:600;color:var(--ink)}.ct-nd b.neg{color:var(--up)}
-.ct-nd .rz2003-chg{font-size:.76rem;font-weight:600;color:var(--ink-2)}.ct-nd .rz2003-chg.up{color:color-mix(in srgb,var(--up) 45%,var(--ink))}.ct-nd .rz2003-chg.dn{color:color-mix(in srgb,var(--down) 45%,var(--ink))}  /* on the red / green wash */
-.ct-nd.root .l1 b{font:700 1.05rem/1.2 var(--f-body)}.ct-nd.root .l2 b{font-size:1.15rem}.ct-nd.root .l2,.ct-nd.root .l3{font-size:.84rem}
-.ct-nd.stage .l1 b{font-size:.92rem;font-weight:700}
-.ct-nd.has::after{content:"▾";position:absolute;left:50%;bottom:-.72rem;transform:translateX(-50%);width:1.1rem;height:1.1rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);font-size:.7rem;line-height:1;color:var(--ink-2)}
-.ct-nd.has[aria-expanded="true"]::after{content:"▴";border-color:var(--blue);color:var(--blue)}
-.ct-nd.tight .sh{display:none}
-.ct-lv.new .ct-nd{animation:ctIn .34s ease both;animation-delay:calc(var(--i) * 24ms + 90ms)}
-@keyframes ctIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-@keyframes ctDraw{to{stroke-dashoffset:0}}
-.ct-leg{margin:1.1rem 0 .5rem;font-size:.82rem;color:var(--ink-3)}
-.ct-tab summary{cursor:pointer;font-size:.86rem;color:var(--blue);margin-bottom:.5rem}
+.ct-nd.stage.up{border-color:color-mix(in oklab,var(--up) 60%,var(--line))}.ct-nd.stage.dn{border-color:color-mix(in oklab,var(--down) 60%,var(--line))}
+.ct-tree.sim .ct-nd.leaf:not(.up):not(.dn) :is(.n,.v){color:var(--ink-3)}
+@media (hover:hover){.ct-nd:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 45%,transparent)}}
+.ct-nd.on{box-shadow:0 0 0 2px var(--blue)}.ct-nd.stage.on{border-color:transparent}
+.ct-nd.leaf.has .s::after{content:" ▾";color:var(--blue)}.ct-nd.leaf.has[aria-expanded="true"] .s::after{content:" ▴"}
+.ct-nd.stage.has::after{content:"▾";position:absolute;left:50%;bottom:-.85rem;transform:translateX(-50%);width:1.1rem;height:1.1rem;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:50%;background:var(--surface);font-size:.7rem;line-height:1;color:var(--ink-2)}
+.ct-nd.stage.has[aria-expanded="true"]::after{content:"▴"}
+.ct-lv.new .ct-nd{animation:ctIn .3s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i) * 18ms + 60ms)}
+@keyframes ctIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes ctFade{from{opacity:0}to{opacity:1}}
+@keyframes ctFlow{to{stroke-dashoffset:46}}
+.ct-leg{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem;margin:1rem 0 .4rem;font-size:max(12px,.82rem);color:var(--ink-3)}
+.ct-leg .rz2003-chg{font-size:inherit}.ct-leg button{padding:0;border:0;background:none;font:inherit;color:var(--blue);cursor:pointer}
+.ct-tab summary{cursor:pointer;font-size:max(12px,.86rem);color:var(--blue);margin-bottom:.5rem}
 .ct-tab tr.g td{background:var(--bg)}
-.ct-sim{margin:0 0 1.8rem;padding:1rem 1.1rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
-.ct-sim .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1rem;margin:0 0 .9rem}
+/* 联动测算 */
+.ct-sim .hd{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:max(32px,2.3rem);margin:0 0 .3rem}
 .ct-sim h2{margin:0;font:700 1.02rem/1.3 var(--f-body)}
-.ct-sim .hd > span{font-size:.82rem;color:var(--ink-3)}
-.ct-sim .pass{margin-left:auto;font-size:.82rem;color:var(--ink-2)}
-.ct-sim .pass input{margin-right:.35rem;vertical-align:-2px}
-.ct-sim .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));gap:.2rem 1.6rem}
-@media (max-width:640px){.ct-sim .grid{grid-template-columns:1fr 1fr;gap:.2rem 1rem}}
-.ct-sl{margin:0 0 .6rem;min-width:0}
-.ct-sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-size:.84rem}
+.ct-sim h3{grid-column:1/-1;margin:.5rem 0 .05rem;font:600 max(12px,.8rem)/1.4 var(--f-body);color:var(--ink-3)}
+.ct-res{min-height:max(76px,4.9rem);margin:0 0 .6rem;font-size:max(12px,.86rem);line-height:1.5;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ct-res .big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5rem}
+.ct-res .big b{font:700 1.5rem/1.25 var(--f-num);color:var(--ink)}
+.ct-res .rz2003-chg{font-size:inherit;font-weight:600}
+.ct-res p{min-height:1.5em;margin:.1rem 0 0}
+.ct-res.np{min-height:max(56px,3.6rem)}.ct-body.side .ct-res{min-height:max(100px,6.4rem)}.ct-body.side .ct-res.np{min-height:max(80px,5.1rem)}   /* room for the change on its own line, so the sliders below never move */
+.ct-sim .pass{display:flex;align-items:flex-start;gap:.5rem;margin:0 0 .4rem;font-size:max(12px,.84rem);line-height:1.45;color:var(--ink-2);cursor:pointer}
+.ct-sim .pass input{flex:none;width:1rem;height:1rem;margin:.12rem 0 0;accent-color:var(--blue)}
+.ct-sim .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));gap:0 1.6rem}
+@container ct (max-width:36rem){.ct-sim .grid{grid-template-columns:minmax(0,1fr)}}
+.ct-sl{margin:0 0 .28rem;min-width:0}
+.ct-sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-size:max(12px,.82rem);line-height:1.4}
 .ct-sl .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ct-sl output{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.ct-sl .v{flex:none;font-size:max(12px,.76rem);color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-sl .g{display:flex;align-items:center;gap:.5rem}
+.ct-sl output{flex:none;width:max(39px,2.7rem);white-space:nowrap;text-align:right;font-size:max(12px,.82rem);line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-3)}
 .ct-sl output.up,.ct-sl .v.up{color:var(--up)}.ct-sl output.dn,.ct-sl .v.dn{color:var(--down)}
-.ct-sl.up input{accent-color:var(--up)}.ct-sl.dn input{accent-color:var(--down)}
-.ct-sl input{display:block;width:100%;margin:.15rem 0 .05rem;accent-color:var(--blue)}
-.ct-sl .v{font-size:.76rem;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-sl input{flex:1 1 0;min-width:0;height:1.3rem;margin:0;appearance:none;cursor:pointer;--fc:var(--blue);--trk:linear-gradient(to right,var(--line-2) var(--a,50%),var(--fc) var(--a,50%) var(--b,50%),var(--line-2) var(--b,50%));background:linear-gradient(var(--line-2),var(--line-2)) center/2px .7rem no-repeat}
+.ct-sl.up input{--fc:var(--up)}.ct-sl.dn input{--fc:var(--down)}
+.ct-sl input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--trk)}
+.ct-sl input::-moz-range-track{height:4px;border-radius:2px;background:var(--trk)}
+.ct-sl input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border:0;border-radius:50%;background:var(--fc)}
+.ct-sl input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--fc)}
+/* one column, on a phone or when a row has more items than fit: the stage, its items as rows hung on a line, then the next stage */
+.ct-body.one #ctLinks{display:none}
+.ct-body.one .ct-tree{width:100%;max-width:38rem;margin-inline:auto}
+.ct-body.one .ct-lv{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:.55rem}
+.ct-body.one .ct-sd{display:contents}.ct-body.one .ct-nd{order:var(--o)}
+.ct-body.one .ct-nd.leaf{display:grid;grid-template-columns:minmax(0,1fr) 4.4rem 3rem 5.6rem;align-items:baseline;gap:.4rem;flex:none;width:auto;margin-left:1rem;padding:.32rem .4rem .32rem .8rem;border-width:0 0 0 2px;border-color:var(--ct-ln);border-radius:0;text-align:right}
+.ct-body.one .ct-nd.leaf .n{text-align:left}.ct-body.one .ct-nd.leaf.mid{justify-self:auto}.ct-body.one .ct-nd.leaf.mid .n{font-size:max(12px,.82rem)}.ct-body.one .ct-nd.leaf.mid .v{font-size:1.02rem}
+.ct-body.one .ct-nd.leaf.up{border-left-color:var(--up)}.ct-body.one .ct-nd.leaf.dn{border-left-color:var(--down)}
+.ct-body.one .ct-nd.leaf .rz2003-chg:empty::before{content:"\200b"}   /* every row as tall as one that changed */
+.ct-body.one .ct-nd.stage{order:99;margin-top:.55rem}
+.ct-body.one .ct-nd.stage.has::after{left:auto;right:.6rem;bottom:.35rem;transform:none}
+.ct-body.one .ct-lv[data-sub]::before{content:attr(data-sub);order:-1;margin:.2rem 0 .1rem 2rem;font-size:max(12px,.8rem);font-weight:600;color:var(--ink-3)}.ct-body.one .ct-lv[data-sub] .ct-nd.leaf{margin-left:2rem}
 .ct-f{display:flex;flex-direction:column;gap:.2rem;margin:.2rem 0 1rem;font-size:.92rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .ct-charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:1rem}
 .ct-ch{position:relative}
 .ct-cur{position:absolute;top:7.8%;bottom:14.4%;width:1px;background:var(--ink-2);pointer-events:none;transition:left .2s linear}
-.ct-tip .f{margin-top:.25rem;padding-top:.25rem;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:11.5px;opacity:.9}
-@media (prefers-reduced-motion:reduce){.ct-nd,#ctLinks path,.ct-cur{transition:none}.ct-lv.new .ct-nd{animation:none}#ctLinks path.new{animation:none;stroke-dasharray:none}}
+.ct-tip .f{margin-top:.25rem;padding-top:.25rem;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:12px;opacity:.9}
+/* ryantey2003 · 电力市场: province board, comparison table, rule documents, province pages */
+:root{--pow:light-dark(#6A3FA6,#C3ABF6);--pwl1:light-dark(#6A3FA6,#A68BEA);--pwl2:light-dark(#D0641A,#E08040);--pwl3:light-dark(#0E8F86,#2FB5A0);--pw0:light-dark(#EEF0F3,#15223A);--pw1:light-dark(#EDE6F8,#2A2450);--pw2:light-dark(#D6C6EE,#3F3475);--pw3:light-dark(#B59CDD,#5A4A9C);--pw4:light-dark(#7F59BC,#9480D6);--pw5:light-dark(#552D90,#C9B4F8)}
+.pw-board{margin:0 0 1.6rem;padding:1.1rem 0 1.2rem;border-top:3px solid var(--pow)}
+.pw-board .hd{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem;margin-bottom:1rem}
+.pw-board .hd h2{margin:0;font:700 1.25rem/1.3 var(--f-body)}
+.pw-board .rz2003-chips{margin:0}
+.pw-board .bd{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.2rem 2.4rem;align-items:start}
+.pw-board .tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.pw-board .t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;aspect-ratio:1.32;border-radius:4px;text-decoration:none;color:var(--ink);background:var(--pw0);transition:transform .16s cubic-bezier(.23,1,.32,1),outline-color .12s;outline:2px solid transparent;outline-offset:1px}
+.pw-board .t b{font-weight:600;font-size:max(12px,.9rem);line-height:1.25;white-space:nowrap}
+.pw-board .t span{font:500 max(12px,.86rem)/1.2 var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pw-board .t.s0{color:var(--ink-3)}
+@media (hover:hover) and (pointer:fine){.pw-board .t:hover{outline-color:var(--pow);transform:translateY(-1px)}}
+.pw-board .t:active{transform:scale(.97)}
+.pw-board .t:focus-visible{outline-color:var(--blue)}
+.pw-board .s1,.pw-tar .s1{background:var(--pw1)}.pw-board .s2,.pw-tar .s2{background:var(--pw2)}.pw-board .s3,.pw-tar .s3{background:var(--pw3)}.pw-board .s4,.pw-tar .s4{background:var(--pw4)}.pw-board .s5,.pw-tar .s5{background:var(--pw5)}
+.pw-board .t.s4,.pw-board .t.s5{color:var(--on-c)}
+.pw-board .t.old{outline:1px dashed var(--pow);outline-offset:-3px}
+.pw-board .bars em small{margin-left:.3rem;font-size:max(12px,.74rem);color:var(--ink-3)}
+.pw-board .side .sn{margin:.8rem 0 0;padding-top:.7rem;border-top:1px solid var(--grid);font-size:max(12px,.84rem);line-height:1.55;color:var(--ink-2)}
+.pw-board .lg{display:flex;align-items:center;gap:3px;margin-top:.8rem;font-size:max(12px,.8rem);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pw-board .lg i{width:1.9rem;height:.6rem;border-radius:2px}.pw-board .lg span:first-child{margin-right:.35rem}.pw-board .lg span:last-child{margin-left:.35rem}
+.pw-board .cap,.pw-tar .cap{margin:0 0 .7rem;font-size:max(12px,.84rem);line-height:1.5;color:var(--ink-2)}
+.pw-board .cap b,.pw-tar .cap b{display:block;font-size:1rem;color:var(--ink)}
+.pw-board .bars{columns:2 12rem;column-gap:1.6rem}.pw-board .bars.one{columns:1}.pw-board .bars.one a{min-height:2.1rem}
+.nw{white-space:nowrap}
+.pw-board .bars a,.pw-tar > div{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;align-items:center;gap:.5rem;min-height:1.6rem;break-inside:avoid;font-size:max(12px,.86rem);text-decoration:none;color:var(--ink)}
+.pw-board .bars a:hover span{color:var(--pow);text-decoration:underline;text-underline-offset:2px}
+.pw-board .bars i,.pw-tar i{display:block;height:.62rem;border-radius:2px;background:var(--surface-2)}
+.pw-board .bars b,.pw-tar i b{display:block;height:100%;border-radius:2px}
+.pw-board .bars b.s1,.pw-board .bars b.s2{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pow) 45%,transparent)}
+.pw-board .bars em,.pw-tar em{font:500 max(12px,.88rem)/1 var(--f-num);font-style:normal;font-variant-numeric:tabular-nums;text-align:right;min-width:3.4em}
+.pw-board .side .g{padding:.7rem 0;border-top:1px solid var(--grid)}.pw-board .side .g:first-of-type{border-top:0;padding-top:0}
+.pw-board .side h4{display:flex;align-items:center;gap:.45rem;margin:0 0 .35rem;font-size:.95rem}
+.pw-board .side h4 i{width:.8rem;height:.8rem;border-radius:2px}.pw-board .side h4 small{font-weight:500;color:var(--ink-3)}
+.pw-board .side .g p{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0;font-size:.92rem}
+.pw-board .side .g a{color:var(--ink);text-decoration:none}.pw-board .side .g a:hover{color:var(--pow);text-decoration:underline;text-underline-offset:2px}
+.pw-board .side .g a small{margin-left:.3rem;font-size:max(12px,.78rem);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pw-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.9rem;margin:0 0 1.6rem}
+.pw-doors .rz2003-pagecard{margin:0;border-left:1px solid var(--line)}.pw-doors .rz2003-pagecard b{color:var(--pow)}.pw-doors .rz2003-pagecard:hover{border-color:var(--pow)}
+.pw-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.4rem 2.2rem;margin:0 0 2.2rem}
+.pw-facts > div{padding:.7rem 0;border-top:1px solid var(--line)}
+.pw-facts p,.pw-cards p{margin:0 0 .3rem;line-height:1.6}.pw-facts p.b{margin-bottom:.1rem}.pw-facts p.b b{font:600 1.35rem/1.25 var(--f-num);font-variant-numeric:tabular-nums}
+.pw-src{font-size:max(12px,.78rem);color:var(--ink-3);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:2px;overflow-wrap:anywhere}
+a.pw-src:hover{color:var(--blue)}
+.pw-st{display:inline-block;padding:.08rem .5rem;border-radius:4px;border:1px solid transparent;font-size:max(12px,.76rem);font-weight:600;line-height:1.5;white-space:nowrap}
+.pw-st.f{background:var(--pow);color:var(--on-c)}.pw-st.o{border-color:var(--pow);color:var(--pow)}.pw-st.w{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}.pw-st.n{background:var(--surface-2);color:var(--ink-2)}
+.pw-cmp th button{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:3px}.pw-cmp th button:hover{color:var(--pow)}.pw-cmp th button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pw-cmp th[aria-sort] button::after{content:" ↓";color:var(--pow)}.pw-cmp th[aria-sort=ascending] button::after{content:" ↑"}
+.pw-cmp + .rz2003-cdsrc{margin-top:.9rem}.pw-cmp td .pw-st{font-weight:600}
+@media (min-width:1181px){.rz2003-tw.pw-cmp{overflow:visible}.pw-cmp thead th{position:sticky;top:calc(var(--rz2003-tick-h,0px) + 5.2rem);z-index:3;background:var(--surface-2)}}
+.pw-cmp th small,.pw-t th small{display:block;font-weight:500;font-size:max(12px,.74rem);color:var(--ink-3)}
+.pw-cmp td small,.pw-t td small{display:block;font-size:max(12px,.74rem);line-height:1.3;color:var(--ink-3)}
+.pw-cmp td:first-child,.pw-t td:first-child{white-space:nowrap}
+.pw-t td{vertical-align:top}.pw-t.wide td.txt{min-width:6.5em;white-space:normal;line-height:1.55}.pw-t.wide table{min-width:68rem}
+.pw-t tr.x{display:none}.pw-t.all tr.x{display:table-row}
+.pw-t.clamp tbody tr{cursor:pointer}.pw-t.clamp .cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pw-t.clamp tr.open .cl{display:block}.pw-t.clamp tbody tr:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.pw-t .pw-src{display:block;text-decoration:none}.pw-t .pw-src .pb{display:block;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:2px}.pw-t .pw-src .nw{font-variant-numeric:tabular-nums}.pw-t .pw-src + .pw-src{margin-top:.25rem}
+.pw-filter{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.4rem;margin:0 0 .8rem}.pw-filter .rz2003-chips{margin:0;align-items:center}.pw-filter .rz2003-chips > span{margin-right:.2rem;font-size:max(12px,.84rem);color:var(--ink-3)}.pw-filter .n{font-size:max(12px,.84rem);color:var(--ink-3)}
+.pw-kv{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:.5rem 1.2rem;max-width:64rem;margin:0 0 1.2rem;line-height:1.6}.pw-kv dt{color:var(--ink-2)}.pw-kv dd{margin:0}.pw-kv dd b{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.pw-lead{margin:-.5rem 0 1.2rem;font-size:1.05rem;font-weight:600;color:var(--pow)}
+.pw-sum{margin:1.3rem 0 0;padding-top:.9rem;border-top:1px solid var(--line);font-size:1.02rem;line-height:1.6;color:var(--ink)}
+.pw-sec .rz2003-tw{margin-bottom:1.1rem}.pw-t.wide .cl{min-width:13em}
+.rz2003-segs[data-ch=power] .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pw-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:.2rem 2.2rem;margin:0 0 1rem}
+.pw-cards .c{padding:.85rem 0 .8rem;border-top:1px solid var(--line)}.pw-cards .c:only-child{grid-column:1/-1;max-width:64rem}
+.pw-cards .r + .r{margin-top:.7rem;padding-top:.6rem;border-top:1px dashed var(--line)}
+.pw-cards .h{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;margin-bottom:.35rem}.pw-cards .h b{font-size:1.02rem}.pw-cards .h b a{color:var(--ink);text-decoration:none}.pw-cards .h b a:hover{color:var(--pow)}
+.pw-cards .h small{font-size:max(12px,.8rem);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pw-docs{margin-top:.8rem}
+.pw-doc{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.2rem 1rem;padding:1rem 0;border-top:1px solid var(--line)}
+.pw-doc time small{display:block;font:500 max(12px,.74rem)/1.3 var(--f-body);color:var(--ink-3)}
+.pw-doc time{font:500 .95rem/1.6 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.pw-doc h4{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .7rem;margin:0;font-size:1.04rem;line-height:1.5}.pw-doc h4 a{color:var(--ink);text-decoration:none}.pw-doc h4 a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.pw-doc > div > small{display:block;margin:.1rem 0 .35rem;font-size:max(12px,.82rem);color:var(--ink-3)}
+.pw-doc ul{margin:0;padding-left:1.1rem;max-width:62rem}.pw-doc li{margin:.15rem 0;line-height:1.6}
+.pw-flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 1.1rem;margin:0;padding:0;list-style:none;counter-reset:pw}
+.pw-flow li{position:relative;display:flex;flex-direction:column;align-items:flex-start}
+.pw-flow .w{font-size:max(12px,.82rem);color:var(--ink-2)}
+.pw-flow i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;margin:.45rem 0 .6rem;border-radius:50%;background:var(--pow);color:var(--on-c);font:600 .95rem/1 var(--f-num)}
+.pw-flow li:not(:last-child)::after{content:"";position:absolute;left:1.9rem;right:-1.1rem;top:calc(1.35em + .45rem + .95rem);height:2px;background:var(--pow);opacity:.45}
+.pw-flow b{font-size:1.04rem}.pw-flow p{margin:.25rem 0 .45rem;font-size:max(12px,.9rem);line-height:1.6;color:var(--ink-2)}
+.pw-flow a{margin-top:auto;font-size:max(12px,.88rem);color:var(--pow);text-decoration:none}.pw-flow a:hover{text-decoration:underline;text-underline-offset:3px}
+.pw-pick{display:inline-flex;align-items:center;gap:.5rem;font-size:max(12px,.9rem);color:var(--ink-2)}
+.pw-pick select{min-height:40px;padding:0 .6rem;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+.pw-kp .nil b{color:var(--ink-4)}.pw-kp .x4{font-style:normal;font-size:max(12px,.84rem);font-weight:600;color:var(--pow)}.rz2003-glance.pw-kp{grid-template-columns:repeat(7,minmax(0,1fr))}.pw-kp > div{padding:.8rem .8rem}
+.pw-fig{max-width:none;margin:0 0 1.2rem}.pw-fig .pl{fill:none;stroke-width:2;stroke-linejoin:round}.pw-fig .lgd,.pw-fig .lgd > span{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .9rem}.pw-fig .lgd > span{gap:.35rem}.pw-fig .lgd i,.rz2003-zoom .lgd i{width:.9rem;height:3px;border-radius:2px}.lgd small{margin-left:.25rem;color:var(--ink-3)}
+.rz2003-zoom .lgd,.rz2003-zoom .lgd > span{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .9rem}.rz2003-zoom .lgd > span{gap:.35rem}.rz2003-zoom .zlg{margin:.2rem 0 .4rem;font-size:max(12px,.9rem)}
+.rz2003-zoom .pl{fill:none;stroke-width:2.2;stroke-linejoin:round}
+.pw-two .rz2003-scs{grid-template-columns:minmax(0,1fr);margin-top:0}
+.pw-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem 2.4rem;align-items:start;margin-bottom:1rem}
+.pw-tar > div{min-height:2.1rem;font-size:.95rem;grid-template-columns:3em minmax(0,1fr) auto}.pw-tar i{height:1rem}.pw-tar i b{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pow) 45%,transparent)}
+.pw-line{margin:0 0 1rem}
+.pw-over{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,27rem),1fr));gap:.4rem 2.6rem}
+.pw-over article{padding:1rem 0 .8rem;border-top:1px solid var(--line)}
+.pw-over h3{display:flex;align-items:baseline;gap:.6rem;margin:0 0 .5rem;font-size:1.1rem}.pw-over h3 small{font-size:max(12px,.82rem);font-weight:500;color:var(--ink-3)}
+.pw-over dl{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:.45rem .8rem;margin:0}.pw-over dt{font-size:max(12px,.88rem);color:var(--ink-3);line-height:1.65}.pw-over dd{margin:0;line-height:1.6}.pw-over .ev{display:flex;flex-wrap:wrap;gap:.1rem .8rem;margin-top:.15rem}.pw-over .ev > span{display:inline-flex;gap:.25rem}
+@media (max-width:1180px){.rz2003-glance.pw-kp{grid-template-columns:repeat(4,minmax(0,1fr))}.rz2003-segs[data-ch=power] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pw-flow{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem 1.1rem}.pw-flow li:nth-child(4)::after{display:none}}
+@media (max-width:900px){.pw-board .bd{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.rz2003-glance.pw-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.pw-kp > div:last-child:nth-child(odd){grid-column:1/-1}
+  .pw-kv{grid-template-columns:minmax(0,1fr);gap:.1rem}.pw-kv dd{margin-bottom:.6rem}
+  .pw-t td:first-child,.pw-t th:first-child,.pw-cmp td:first-child,.pw-cmp th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}.pw-t th:first-child,.pw-cmp th:first-child{background:var(--surface-2)}
+  .pw-board .side .g a,.pw-doc h4 a,.pw-flow a,a.pw-src{display:inline-flex;align-items:center;min-height:40px}.pw-t a.pw-src{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.pw-board .bars a{min-height:40px}
+  .pw-cmp td:first-child a,.pw-t td:first-child a,.pw-cards .h b a{display:inline-flex;align-items:center;min-height:40px;min-width:40px}
+  .pw-board .rz2003-chip,#pwDocs .rz2003-chip,.pw-filter .rz2003-chip,.pw-t + .rz2003-pmore{min-height:40px;padding-inline:.9rem}.rz2003-segs[data-ch=power] .grid{grid-template-columns:minmax(0,1fr)}.pw-board .tiles{gap:3px}.pw-board .t{aspect-ratio:auto;min-height:44px}.pw-board .t b,.pw-board .t span{font-size:12px;letter-spacing:-.02em}
+  .pw-doc{grid-template-columns:minmax(0,1fr)}.pw-flow{grid-template-columns:minmax(0,1fr);gap:0}
+  .pw-flow li{display:grid;grid-template-columns:1.9rem minmax(0,1fr);gap:0 .8rem;padding-bottom:1.1rem}.pw-flow i{grid-row:1/span 4;grid-column:1;margin:0}.pw-flow .w,.pw-flow b,.pw-flow p,.pw-flow a{grid-column:2}
+  .pw-flow li:not(:last-child)::after,.pw-flow li:nth-child(4)::after{display:block;left:.9rem;right:auto;top:1.9rem;bottom:0;width:2px;height:auto}}
+/* ryantey2003 · quick find (RZFIND): the list under a search box, the same in the three libraries */
+.rz2003-find{position:fixed;z-index:90;overflow-y:auto;overscroll-behavior:contain;padding:.3rem 0 .35rem;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px rgba(10,20,40,.18);font-size:max(13px,.92rem)}
+.rz2003-find[hidden]{display:none}
+.rz2003-find .gh{padding:.5rem .9rem .2rem;font-size:max(12px,.74rem);font-weight:700;letter-spacing:.08em;color:var(--ink-3)}
+.rz2003-find a{display:flex;align-items:baseline;gap:.55rem;min-height:2.25rem;padding:.38rem .9rem;color:var(--ink);text-decoration:none;line-height:1.4}
+.rz2003-find a .l{flex:0 1 auto;min-width:0;font-weight:500}
+.rz2003-find a .h{flex:1 1 0;min-width:0;text-align:right;font-size:max(12px,.84rem);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rz2003-find a mark{background:none;color:var(--lc,var(--blue));font-weight:700}
+.rz2003-find a .up{font-style:normal;color:var(--up)}.rz2003-find a .dn{font-style:normal;color:var(--down)}
+.rz2003-find a.on,.rz2003-find a:hover{background:var(--surface-2)}
+.rz2003-find a.on{box-shadow:inset 3px 0 0 var(--lc,var(--blue))}
+.rz2003-find .tip{padding:.55rem .9rem .3rem;font-size:max(12px,.8rem);line-height:1.55;color:var(--ink-3)}
+.rz2003-find .lb,.rz2003-trail .lb{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;border-radius:3px;background:var(--lc);color:var(--on-c);font:600 max(11px,.72rem)/1 var(--f-serif,serif);font-style:normal}
+.rz2003-trail{display:grid;gap:.45rem;margin:0 0 1.6rem}
+.rz2003-trail > div{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .5rem}
+.rz2003-trail b{flex:none;min-width:4.6em;font-size:max(12px,.8rem);font-weight:700;letter-spacing:.06em;color:var(--ink-3)}
+.rz2003-trail a{display:inline-flex;align-items:center;gap:.4rem;max-width:22rem;min-height:2rem;padding:.2rem .7rem .2rem .45rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:max(12px,.86rem);text-decoration:none;transition:border-color .12s,transform .12s cubic-bezier(.23,1,.32,1)}
+.rz2003-trail a span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (hover:hover) and (pointer:fine){.rz2003-trail a:hover{border-color:var(--ink-3)}}
+.rz2003-trail a:active{transform:scale(.97)}
+.rz2003-pin{display:inline-flex;align-items:center;justify-content:center;width:2.1rem;height:2.1rem;margin-left:.2rem;padding:0;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink-3);cursor:pointer;vertical-align:middle}
+.rz2003-pin svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.rz2003-pin[aria-pressed=true]{color:var(--lc,var(--blue))}.rz2003-pin[aria-pressed=true] svg{fill:currentColor}
+@media (hover:hover) and (pointer:fine){.rz2003-pin:hover{border-color:var(--line-2);color:var(--ink)}}
+.rz2003-found{animation:rz2003-found 2.4s ease-out}
+.rz2003-found > td,figure.rz2003-found{animation:rz2003-found 2.4s ease-out}
+@keyframes rz2003-found{0%,35%{background:color-mix(in srgb,var(--lc,var(--blue)) 20%,transparent)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.rz2003-found,.rz2003-found > td,figure.rz2003-found{animation:none;outline:2px solid var(--lc,var(--blue))}}
+@media (max-width:640px){.rz2003-find a{flex-wrap:wrap}.rz2003-find a .h{flex:1 0 100%;text-align:left;white-space:normal}}
 </style>
 <style>
 /* lock screen */
@@ -354,7 +542,9 @@ a{color:var(--blue)}
 .rz2003-nav a[aria-current=page]{background:var(--cur);color:var(--accent);font-weight:700}
 .rz2003-nav a[aria-current=page] em{color:var(--accent)}
 .rz2003-side-foot{margin-top:auto;padding:1rem .8rem 0;border-top:1px solid var(--line);font-size:clamp(12px,.82rem,13.5px);color:var(--ink-3);display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
+@media (min-width:961px) and (min-height:620px){.rz2003-side{padding-bottom:0}.rz2003-side-foot{position:sticky;bottom:0;z-index:2;margin:auto -1.1rem 0;padding:.75rem 1.9rem .9rem;gap:.4rem;background:var(--bg)}}
 .rz2003-side-foot b{font-family:var(--f-num);color:var(--ink);font-size:.92rem}
+#synced > span{display:block;white-space:nowrap;line-height:1.5}
 .rz2003-side-foot .rz2003-btn{min-height:28px;padding:.12rem .7rem;font-size:.8rem}
 .rz2003-who{color:var(--ink-2);line-height:1.5}
 .rz2003-who b{font-family:var(--f-body);font-size:.88rem}
@@ -550,6 +740,29 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-geo td a:hover{color:var(--accent)}
 /* ryantey2003 · chain data: SMM prices and indicators per segment and sub-industry (encrypted page "chain-data") */
 .rz2003-subnav{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.2rem 0 1.3rem}
+@media (min-width:961px){.rz2003-subnav{position:sticky;top:calc(var(--rz2003-tick-h,0px) + var(--rz2003-bar-h,5.2rem));z-index:8;margin:.2rem calc(-1 * var(--rz2003-gut)) 1.1rem;padding:.5rem var(--rz2003-gut);background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(8px);max-height:5.6rem;overflow:auto}
+  .rz2003-cd,.rz2003-proc,.rz2003-segs,#cd-know,#cd-rel{scroll-margin-top:calc(var(--rz2003-bar-h,5.2rem) + var(--rz2003-tick-h,0px) + 4.2rem)}}
+.rz2003-subnav .rz2003-chip.sec{border-style:dashed}
+@media (min-width:961px){.rz2003-pt.fit{overflow:visible}.rz2003-pt.fit thead th{position:sticky;top:calc(var(--rz2003-tick-h,0px) + var(--rz2003-bar-h,5.2rem) + var(--rz2003-sub-h,0px));z-index:5}}
+.rz2003-fold:not(.all) .x{display:none}
+.rz2003-pmore{margin-top:.6rem}
+.rz2003-sec .n{font-size:.8rem;color:var(--ink-3);margin-left:.2rem}
+.rz2003-new{display:inline-block;margin-left:.4rem;padding:0 .34rem;border-radius:3px;background:var(--up);color:#fff;font:700 max(11.5px,.72rem)/1.5 var(--f);letter-spacing:.04em;vertical-align:1px}
+.rz2003-meta .rz2003-new{margin-left:auto}.rz2003-meta .rz2003-new + .dt{margin-left:.5rem}
+.rz2003-nb{margin-left:auto;padding:0 .4rem;border-radius:999px;background:var(--up);color:#fff;font:700 max(11.5px,.72rem)/1.6 var(--f-num);white-space:nowrap}
+.rz2003-day{margin:1.3rem 0 .45rem;font:700 .92rem/1.3 var(--f-num);color:var(--ink-2);letter-spacing:.02em}.rz2003-days > .rz2003-day:first-child{margin-top:.2rem}
+.rz2003-days .rz2003-recent a{padding:.5rem 1rem}.rz2003-days .rz2003-recent time{margin-left:auto;min-width:0;font-size:.8rem}.rz2003-days .rz2003-recent time + .rz2003-badge{margin-left:0}
+.rz2003-flowbox .hd .lk{display:inline-flex;flex-wrap:wrap;gap:.3rem 1.3rem}
+.rz2003-flowbox a.hd.px b{font:600 1em var(--f-num);color:var(--ink)}
+.rz2003-flowbox a.hd.px small{font-size:max(12px,.8em);color:var(--ink-3)}.rz2003-flowbox a.hd.px .rz2003-chg{font-size:.95em}
+.rz2003-sc figcaption .mv{font-size:max(12px,.76rem);color:var(--ink-3)}.rz2003-sc figcaption .mv .rz2003-chg{font-size:1em}
+.rz2003-toc{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.2rem 0 1rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.rz2003-toc > span{font-size:.8rem;font-weight:700;color:var(--ink-3);letter-spacing:.08em;margin-right:.3rem}
+.rz2003-toc .rz2003-chip{max-width:22rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:28px}
+.rz2003-body h3,.rz2003-body h4,#toc-take,#toc-tables{scroll-margin-top:calc(var(--rz2003-bar-h,5.2rem) + var(--rz2003-tick-h,0px) + 1rem)}
+.rz2003-totop{all:unset;box-sizing:border-box;position:fixed;right:clamp(1rem,2vw,2rem);bottom:calc(clamp(1rem,2vw,2rem) + 4.2rem);z-index:29;width:2.6rem;height:2.6rem;min-width:40px;min-height:40px;display:grid;place-items:center;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 14px rgba(6,14,28,.14);cursor:pointer;color:var(--ink-2)}
+.rz2003-totop[hidden]{display:none}.rz2003-totop svg{width:1.15rem;height:1.15rem;stroke:currentColor}.rz2003-totop:hover{color:var(--accent);border-color:var(--accent)}.rz2003-totop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.rz2003-ai-open .rz2003-totop,body.rz2003-zoomed .rz2003-totop{display:none}
 .rz2003-subnav > span{margin-right:.35rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--ink-3)}
 .rz2003-subnav .pg{border-color:var(--blue);color:var(--blue)}
 .rz2003-subnav small{font:500 .74rem/1 var(--f-num);color:var(--ink-3)}
@@ -570,7 +783,18 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-cd .hd span,.rz2003-proc .kh span,.rz2003-segs .kh span{font-size:.8rem;color:var(--ink-3)}
 .rz2003-pt table{font-size:.86rem}
 .rz2003-pt td b{font:600 .95rem/1 var(--f-num)}
-.rz2003-pt td.sp{color:var(--ink-3);font-size:.8rem;max-width:16rem}
+.rz2003-pt td.sp{color:var(--ink-3);font-size:.8rem;max-width:11rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rz2003-pt td.nm{white-space:nowrap}
+.rz2003-star{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;margin:-.2rem .25rem -.2rem -.35rem;border-radius:4px;cursor:pointer;vertical-align:middle}
+.rz2003-star svg{width:.95rem;height:.95rem;fill:none;stroke:var(--ink-4);stroke-width:1.7;stroke-linejoin:round}
+.rz2003-star:hover svg{stroke:var(--accent)}
+.rz2003-star[aria-pressed=true] svg{fill:var(--pv);stroke:var(--pv)}
+.rz2003-star:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rz2003-pt tr.star td.nm{font-weight:700}
+.rz2003-pt tr.old td{color:var(--ink-3)}.rz2003-pt tr.old td b{font-weight:500;color:var(--ink-3)}
+.rz2003-pt td.dt .stop{font-size:.78rem}
+.rz2003-glance i.mv{white-space:nowrap}
+.rz2003-segs .px em.qd{font-style:normal;font-size:.78rem;color:var(--ink-3)}
 .rz2003-pt th.txt{text-align:left}
 .rz2003-pt td.u{color:var(--ink-3);font-size:.8rem}
 .rz2003-pt td.sk{padding-top:.2rem;padding-bottom:.2rem}
@@ -672,6 +896,8 @@ body.rz2003-zoomed{overflow:hidden}
 .rz2003-zoom .box{display:flex;flex-direction:column;width:min(68rem,100%);max-height:100%;background:var(--surface);border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
 .rz2003-zoom .hd{display:flex;align-items:center;gap:.6rem;padding:1rem 1.2rem .8rem;border-bottom:1px solid var(--grid)}
 .rz2003-zoom .hd > div{flex:1 1 auto;min-width:0}
+.rz2003-zoom .hd{flex-wrap:wrap}
+.rz2003-zoom .zr{display:inline-flex;gap:.25rem;flex-wrap:wrap}.rz2003-zoom .zr .rz2003-chip{min-height:28px;padding:.1rem .6rem;font-size:max(12px,.78rem)}
 .rz2003-zoom h3{margin:0;font:700 1.1rem/1.35 var(--f-body)}
 .rz2003-zoom .hd span{font-size:.8rem;color:var(--ink-3)}
 .rz2003-zoom .ch{padding:1rem 1.2rem .4rem;flex:none}
@@ -1014,8 +1240,9 @@ body.rz2003-ai-open .rz2003-ask{opacity:0;visibility:hidden;pointer-events:none;
 .rz2003-nav h4{font-size:clamp(11.5px,.76rem,12.5px)}
 .rz2003-nav a em{font-size:clamp(11.5px,.76rem,12.5px)}
 .rz2003-nav a small,.rz2003-sgh small{font-size:max(11.5px,.78rem)}
-.rz2003-tick small{font-size:max(11px,.86em)}
-.rz2003-tick .ch{font-size:max(11px,.82em)}
+.rz2003-tick small{font-size:max(12px,.86em)}
+.rz2003-tick .ch{font-size:max(12px,.82em)}
+.rz2003-tick .c{font-size:max(12px,.92em)}
 .rz2003-subnav small,.rz2003-subnav > span{font-size:max(11.5px,.78rem)}
 .rz2003-glance .sn,.rz2003-glance i,.rz2003-glance small{font-size:max(11.5px,.76rem)}
 .rz2003-fx .lbl .go{font-size:max(11.5px,.76rem)}
@@ -1205,6 +1432,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
     <a class="rz2003-logo rz2003-bar-logo" href="#/" data-ryantey2003="bar-logo" aria-label="RYANZZY 贸易库 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">贸易库</span></a>
     <a class="rz2003-sign" href="#/" data-lib="trade" data-ryantey2003="sign" aria-label="贸易库 · 首页"><i aria-hidden="true">贸</i><b>贸易库</b></a>
     <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
+    <label class="rz2003-search" id="topSearch" data-ryantey2003="find"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="找产品、国家、公司、价格（三个库都搜，按 / ）" autocomplete="off" aria-label="搜索和快速查找"></label>
     <button class="rz2003-theme" id="themeBtn" type="button" aria-pressed="false" data-ryantey2003="theme"></button>
   </header>
   <main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
@@ -1427,7 +1655,9 @@ const XL2003 = (() => {
     return m[3] ? {v: +(v / 100).toPrecision(12), f: "pct"} : v;
   }
   function tableRows(table){
-    const trs = [...table.rows], grid = trs.map(tr => [...tr.cells].map(td => { const s = (td.innerText || td.textContent || "").replace(/\s*\n\s*/g, " ").trim(); return s; }));
+    const lean = !!table.closest(".pw-t"), text = e => (e.innerText || e.textContent || "").replace(/\s*\n\s*/g, " ").trim();
+    const trs = [...table.rows], grid = trs.map((tr, i) => [...tr.cells].map(td => { if (!lean || !td.querySelector("small")) return text(td);
+      const c = td.cloneNode(true), sm = [...c.querySelectorAll("small")].map(e => { const s = text(e); e.remove(); return s; }).filter(Boolean); return text(c) + (i === 0 && sm.length ? "（" + sm.join("，") + "）" : ""); }));
     const n = Math.max(0, ...grid.map(r => r.length)), keep = [...Array(n).keys()].filter(j => grid.some((r, i) => i > 0 && r[j]));
     return grid.map((r, i) => keep.map(j => { const s = r[j] == null ? "" : r[j]; if (i === 0) return s; const v = num(s); return v === undefined ? s : v; }));
   }
@@ -2323,12 +2553,12 @@ function home(){
   const nC = Object.values(tot).filter(v => v > 0).length, nCo = new Set(L.td.rows.map(r => L.td.ex[r[4]].k).filter(k => k[0] !== "~")).size;
   let h = '<section class="rz2003-hero" data-ryantey2003="hero"><div><h1>光储贸易库</h1>' +
     '<p class="rz2003-lede">' + prods().length + " 个产品、" + nC + " 个国家与地区、" + nCo + " 家公司：中国光储产品出口到哪里、谁在出口、各国从中国买多少。</p>" +
-    '<form class="rz2003-hs" id="heroSearch" role="search"><input id="hq" type="search" placeholder="输入产品、国家或公司" aria-label="搜索" autocomplete="off"><button type="submit">搜索 →</button></form>' +
+    '<form class="rz2003-hs" id="heroSearch" role="search"><input id="hq" type="search" placeholder="输入产品、国家、公司或价格" aria-label="搜索和快速查找" autocomplete="off"><button type="submit">搜索 →</button></form>' +
     '<div class="rz2003-often"><span>常查：</span>' + OFTEN_T.map(([t, hf]) => '<a href="' + hf + '">' + esc(t) + "</a>").join("") + "</div>" +
     '<div class="rz2003-asof">GTT 中国出口截至 ' + esc(Object.values(L.asof.gttCn || {}).sort().pop() || "") + " · 腾道截至 " + esc(L.asof.tendata) + " · SMM 取数 " + esc(L.asof.smm) + "</div>" +
     "</div>" + worldMap(tot, iso => "#/c/" + iso, "中国光储产品出口目的地（近 12 个月）") + "</section>";
   h += '<section class="rz2003-kpis" aria-label="贸易概况">' + [[nf1.format(pv / 1e8), "亿美元 · 光伏出口近 12 个月", "#/c?ch=pv"], [nf1.format(li / 1e8), "亿美元 · 锂出口近 12 个月", "#/c?ch=li"], [nC, "个国家与地区", "#/c"], [nCo, "家公司", "#/co"], [arr(L.policy).length, "条贸易政策", "#/about"]]
-    .map(([v, l, hf]) => '<a class="rz2003-kpi" href="' + hf + '"><b>' + esc(String(v)) + "</b><span>" + esc(l) + " ↗</span></a>").join("") + "</section>";
+    .map(([v, l, hf]) => '<a class="rz2003-kpi" href="' + hf + '"><b>' + esc(String(v)) + "</b><span>" + esc(l) + " ↗</span></a>").join("") + "</section>" + RZFIND.trailHtml(8);
   const xl = [];
   h += '<div class="rz2003-head rz2003-tl-homehead"><h2>11 个产品</h2>' + xlBtn(() => XLHOME()) + "</div>";
   for (const chn of ["pv", "ess"]) {
@@ -2682,6 +2912,161 @@ function searchPage(q){
 }
 const notFound = () => '<div class="rz2003-empty">没有这一页。<a href="#/">回首页</a></div>';
 
+/* ---------- quick find and trail (shared by the three libraries) ---------- */
+/* ryantey2003 · this block is the same in the knowledge, trade and cost libraries (ryanzzy-research index.html, ryanzzy-cost index.html,
+   ryanzzy-trade tools/app_ryantey2003.src.html): change one, change all three (each site's test compares its copy's version line).
+   RZFIND v1 — type a few characters in a search box and jump to a page, a price, an indicator, a company, a country or a province in any
+   of the three libraries. Each library lists its own targets after unlocking (RZFIND.publish) and leaves the list where the unlock key lives:
+   this tab's sessionStorage, and localStorage too while "在这台设备记住" is on. The other two read it from there, so nothing is fetched and
+   nothing is listed before unlocking; 锁定 (RZFIND.forget) removes it. A target is [label, hint, hash, kind, more words to match]; the hint
+   can carry the latest number, so "今天多少钱" is often answered in the list itself.
+   The trail (pages opened lately, pages pinned as 常用) is kept the same way and is what the list shows while the box is empty. */
+const RZFIND = (() => {
+  const VERSION = 1, K = "rz2003-find-", KT = "rz2003-trail", KF = "rz2003-find-focus", KEYREC = "rz2003-research-key";
+  const LIBS = {research: ["知识库", "知"], trade: ["贸易库", "贸"], cost: ["成本库", "成"]};
+  const KINDS = [["page", "页面"], ["node", "环节与产品"], ["price", "价格与成本"], ["series", "指标"], ["co", "公司"], ["geo", "国家与省份"], ["entry", "资料"]];
+  const W = {page: 34, node: 30, price: 16, series: 8, co: 20, geo: 22, entry: 4}, PER = {page: 4, node: 5, price: 6, series: 5, co: 4, geo: 4, entry: 4};
+  let me = "", sites = {}, kid = "", own = [], cache = null, box = null, input = null, rows = [], cur = -1, inputs = [];
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const remembered = () => { try { return !!localStorage.getItem(KEYREC); } catch (e) { return false; } };
+  const put = (k, v) => { const s = JSON.stringify(v); try { sessionStorage.setItem(k, s); } catch (e) {} try { remembered() ? localStorage.setItem(k, s) : localStorage.removeItem(k); } catch (e) {} };
+  const get = k => { for (const st of [sessionStorage, localStorage]) { try { const v = JSON.parse(st.getItem(k) || "null"); if (v) return v; } catch (e) {} } return null; };
+  const drop = k => { try { sessionStorage.removeItem(k); } catch (e) {} try { localStorage.removeItem(k); } catch (e) {} };
+  // every library's targets: this one's from memory, the other two from where they left them (same data key only)
+  function all(){
+    if (cache) return cache;
+    cache = own.map(t => [me, t]);
+    for (const lib of Object.keys(LIBS)) if (lib !== me) { const d = get(K + lib); if (d && d.v === VERSION && d.kid === kid) for (const t of d.t) cache.push([lib, t]); }
+    return cache;
+  }
+  function init(o){ me = o.lib; sites = o.sites; kid = o.kid || ""; cache = null; }
+  function publish(list){ own = list.filter(t => t && t[0] && t[2]); cache = null; put(K + me, {v: VERSION, kid, at: new Date().toISOString(), t: own}); }
+  function forget(){ for (const lib of Object.keys(LIBS)) drop(K + lib); drop(KT); own = []; cache = null; }
+  function find(q, limit){
+    const toks = String(q || "").toLowerCase().split(/[\s,，、/]+/).filter(Boolean); if (!toks.length) return [];
+    const out = []; let n0 = 0;
+    for (const [lib, t] of all()) {
+      const label = String(t[0]).toLowerCase(), hay = label + " " + String(t[1] || "").toLowerCase() + " " + String(t[4] || "").toLowerCase(); let s = 0, ok = true, inLabel = 0;
+      for (const w of toks) { const i = label.indexOf(w); if (i >= 0) inLabel++; if (i === 0) s += 60; else if (i > 0) s += 34; else if (hay.includes(w)) s += 10; else { ok = false; break; } }
+      if (!ok) continue;
+      if (inLabel === toks.length) s += 25;   // every word in the name itself beats a match helped by the hint
+      if (label === toks.join(" ") || label === toks.join("")) s += 80;
+      out.push({lib, t, s: s + (W[t[3]] || 0) + (lib === me ? 12 : 0) - n0++ * 1e-4});   // ties keep each library's own order (the main product first)
+    }
+    out.sort((a, b) => b.s - a.s);
+    const n = {}, kept = []; for (const r of out) { const k = r.t[3]; n[k] = (n[k] || 0) + 1; if (n[k] <= (PER[k] || 4)) kept.push(r); if (kept.length >= (limit || 22)) break; }
+    return kept;
+  }
+  const href = (lib, hash) => (lib === me ? "" : sites[lib] || "") + hash;
+  /* the trail */
+  const trail = () => { const d = get(KT); return d && d.kid === kid ? d : {kid, pins: [], seen: []}; };
+  function visit(hash, title){
+    if (!title || !hash || hash === "#/" || hash === "#") return; const d = trail(), same = r => r[0] === me && r[1] === hash;
+    d.seen = [[me, hash, title, Date.now()], ...d.seen.filter(r => !same(r))].slice(0, 24); put(KT, d);
+  }
+  const pinned = hash => trail().pins.some(r => r[0] === me && r[1] === hash);
+  function pin(hash, title){ const d = trail(), i = d.pins.findIndex(r => r[0] === me && r[1] === hash); if (i >= 0) d.pins.splice(i, 1); else d.pins = [[me, hash, title], ...d.pins].slice(0, 16); put(KT, d); return i < 0; }
+  const seal = lib => '<i class="lb" data-lib="' + lib + '" title="' + LIBS[lib][0] + '">' + LIBS[lib][1] + "</i>";
+  // the pinned and the lately opened pages as chips, for a home page (max: how many of the lately opened)
+  function trailHtml(max){
+    const d = trail(), pins = d.pins, seen = d.seen.filter(r => !pins.some(p => p[0] === r[0] && p[1] === r[1])).slice(0, max || 8);
+    const chip = r => '<a href="' + esc(href(r[0], r[1])) + '">' + seal(r[0]) + "<span>" + esc(r[2]) + "</span></a>";
+    return pins.length || seen.length ? '<div class="rz2003-trail" data-ryantey2003="trail">' + (pins.length ? '<div><b>常用</b>' + pins.map(chip).join("") + "</div>" : "") +
+      (seen.length ? '<div><b>最近看过</b>' + seen.map(chip).join("") + "</div>" : "") + "</div>" : "";
+  }
+  /* the list under a search box */
+  const mark = (s, toks) => { let h = esc(s); for (const w of toks) { if (!w) continue; const i = h.toLowerCase().indexOf(esc(w)); if (i >= 0 && !/[<>&]/.test(w)) h = h.slice(0, i) + "<mark>" + h.slice(i, i + esc(w).length) + "</mark>" + h.slice(i + esc(w).length); } return h; };
+  const hint = s => esc(s).replace(/(▲[\d.,]+%?)/g, '<em class="up">$1</em>').replace(/(▼[\d.,]+%?)/g, '<em class="dn">$1</em>');
+  function draw(){
+    if (!input) return; const q = input.value.trim(), toks = q.toLowerCase().split(/[\s,，、/]+/).filter(Boolean); let h = "";
+    if (!q) { const d = trail(), list = [...d.pins.map(r => [r, "常用"]), ...d.seen.filter(r => !d.pins.some(p => p[0] === r[0] && p[1] === r[1])).slice(0, 8).map(r => [r, "最近看过"])];
+      rows = list.map(([r]) => ({lib: r[0], t: [r[2], "", r[1], "page"]})); let last = "";
+      h = list.map(([r, g], i) => (g !== last ? '<div class="gh">' + (last = g) + "</div>" : "") + '<a role="option" id="rzf' + i + '" data-i="' + i + '" href="' + esc(href(r[0], r[1])) + '">' + seal(r[0]) + '<span class="l">' + esc(r[2]) + "</span></a>").join("") +
+        '<div class="tip">输入名称直接跳转：页面、价格、指标、公司、国家、省份。↑ ↓ 选，回车打开，Esc 收起。</div>';
+    } else { const hits = find(q); rows = [];
+      // the group that holds the best match comes first
+      for (const [k, name] of KINDS.map(x => [x, hits.findIndex(r => r.t[3] === x[0])]).filter(z => z[1] >= 0).sort((a, b) => a[1] - b[1]).map(z => z[0])) { const g = hits.filter(r => r.t[3] === k); h += '<div class="gh">' + name + "</div>";
+        for (const r of g) { const i = rows.push(r) - 1; h += '<a role="option" id="rzf' + i + '" data-i="' + i + '" href="' + esc(href(r.lib, r.t[2])) + '">' + (r.lib === me ? "" : seal(r.lib)) + '<span class="l">' + mark(r.t[0], toks) + "</span>" + (r.t[1] ? '<span class="h">' + hint(r.t[1]) + "</span>" : "") + "</a>"; } }
+      h = h || '<div class="tip">没有叫这个名字的页面、价格、指标或公司。' + (me === "research" ? "下面是按正文搜到的资料。" : "换个词试试；资料正文在知识库里搜。") + "</div>";
+    }
+    box.innerHTML = h; cur = -1; place();
+    box.hidden = false; input.setAttribute("aria-expanded", "true");
+  }
+  function place(){ if (!input || !box) return; const r = (input.closest("label,form") || input).getBoundingClientRect(), w = Math.min(innerWidth - 16, Math.max(r.width, 34 * parseFloat(getComputedStyle(document.documentElement).fontSize)));
+    box.style.top = Math.round(r.bottom + 4) + "px"; box.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - w - 8))) + "px"; box.style.width = Math.round(w) + "px"; box.style.maxHeight = Math.max(160, innerHeight - r.bottom - 16) + "px"; }
+  function close(){ if (box) box.hidden = true; if (input) { input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); } cur = -1; }
+  function move(d){ const n = rows.length; if (!n) return; cur = (cur + d + n + (cur < 0 && d < 0 ? 1 : 0)) % n; box.querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === cur));
+    const a = box.querySelector("a.on"); if (a) { a.scrollIntoView({block: "nearest"}); input.setAttribute("aria-activedescendant", a.id); } }
+  // remember which row to show on the page it opens (land() finds it there)
+  function go(r){ if (!r) return; try { sessionStorage.setItem(KF, JSON.stringify({lib: r.lib, text: r.t[0], at: Date.now()})); } catch (e) {} close(); if (input) input.blur(); }
+  function attach(el, opt){
+    inputs = inputs.filter(e => e.isConnected); if (!el || inputs.includes(el)) return; inputs.push(el); const first = !!(opt && opt.first);
+    if (!box) { box = document.createElement("div"); box.className = "rz2003-find"; box.id = "rzFind"; box.hidden = true; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "快速查找"); box.dataset.ryantey2003 = "find"; document.body.appendChild(box);
+      box.addEventListener("mousedown", ev => ev.preventDefault());   // keep the box focused while a row is clicked
+      box.addEventListener("click", ev => { const a = ev.target.closest("a[data-i]"); if (a) go(rows[+a.dataset.i]); });
+      addEventListener("resize", () => { if (!box.hidden) place(); }); addEventListener("scroll", () => { if (!box.hidden) place(); }, {passive: true}); }
+    el.setAttribute("role", "combobox"); el.setAttribute("aria-controls", "rzFind"); el.setAttribute("aria-expanded", "false"); el.setAttribute("aria-autocomplete", "list");
+    el.addEventListener("focus", () => { input = el; draw(); });
+    el.addEventListener("input", () => { input = el; draw(); });
+    el.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== el) close(); }, 120));
+    el.addEventListener("keydown", ev => { if (ev.isComposing) return;
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { if (box.hidden) draw(); else move(ev.key === "ArrowDown" ? 1 : -1); ev.preventDefault(); }
+      else if (ev.key === "Enter" && !box.hidden && (cur >= 0 || (first && rows.length && el.value.trim()))) { const r = rows[Math.max(0, cur)]; ev.preventDefault(); ev.stopPropagation(); go(r); location.href = href(r.lib, r.t[2]); }
+      else if (ev.key === "Escape" && !box.hidden) { close(); ev.preventDefault(); ev.stopPropagation(); } });   // preventDefault: a search field would clear itself and the list would come back
+  }
+  // "/" or Ctrl / ⌘ + K puts the cursor in the search box on screen
+  document.addEventListener("keydown", ev => { const t = ev.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if ((ev.key === "/" && !typing && !ev.ctrlKey && !ev.metaKey && !ev.altKey) || ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k")) { const el = inputs.find(e => e.offsetParent !== null); if (el) { ev.preventDefault(); el.focus(); el.select(); } } });
+  // after a page is drawn: scroll to the row the list pointed at, open what hides it, and mark it for a moment
+  function land(view){
+    let f = null; try { f = JSON.parse(sessionStorage.getItem(KF) || "null"); sessionStorage.removeItem(KF); } catch (e) {}
+    if (!f || f.lib !== me || Date.now() - f.at > 15000 || !view) return false;
+    // the row of a table first, then a chart's caption, then headings and cards
+    const want = String(f.text).trim(), tail = want.split(" · ").pop(), els = ["td", "figcaption b", "th", "h2, h3", ".pn, a.seg b"].flatMap(s => [...view.querySelectorAll(s)]);
+    const el = els.find(e => e.textContent.trim() === want) || els.find(e => e.children.length === 0 && e.textContent.trim() === tail); if (!el) return false;
+    for (let p = el; p && p !== view; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; if (p.tagName === "TR" && getComputedStyle(p).display === "none") { const w = p.closest(".rz2003-tw"); if (w) w.classList.add("all"); } }
+    const row = el.closest("tr, figure, .seg, section") || el; row.classList.add("rz2003-found"); setTimeout(() => row.classList.remove("rz2003-found"), 2600);
+    requestAnimationFrame(() => row.scrollIntoView({block: "center"})); return true;
+  }
+  return {VERSION, init, publish, forget, find, attach, land, visit, pin, pinned, trailHtml, close};
+})();
+
+/* ryantey2003 · what the quick find can jump to in this library, and where it is hooked in (RZFIND comes from the knowledge library's index.html) */
+const libUrl = n => location.pathname.includes("/ryanzzy-") ? new URL("../ryanzzy-" + n + "/", location.href).href : LIBS[n];
+function findTargets(){
+  const out = [], add = (label, hint, hash, kind, words) => out.push([String(label), hint || "", hash, kind, words || ""]);
+  const arrow = x => x == null || !isFinite(x) ? "" : (x >= 0 ? " ▲" : " ▼") + Math.abs(x * 100).toFixed(1) + "%";
+  add("国家对比", "各国从中国买多少，按产品排", "#/c", "page", "国家 目的地 排名 贸易库"); add("公司对比", "中国主要出口企业", "#/co", "page", "企业 出口商 排名");
+  for (const [k, pl] of Object.entries(PLAT)) add(pl.n + "贸易情报平台", pl.lead || "", "#/x/" + k, "page", pl.full + " 明细 筛选 桑基");
+  add("贸易库数据说明", "三个来源各管什么、截至哪个月", "#/about", "page", "口径 来源");
+  for (const p of prods()) { const s = p.gtt ? prodSum(p.k) : null, words = chainName(p.chain) + " 出口 进口 贸易 HS " + arr(p.hs).join(" ") + " " + arr(p.subs).map(x => x.n).join(" ");
+    add(p.n + "出口", s ? GM()[s.l] + " " + money(s.v) + " · 环比" + arrow(s.mom) + " · 同比" + arrow(s.yoy) : "SMM 海关数据", "#/p/" + p.k, "node", words);
+    if (s) for (const d of s.dest.slice(0, 12)) if (d.m12 > 0) add(p.n + " → " + cname(d.iso), "近 12 个月 " + money(d.m12) + (d.sh != null ? " · 占 " + (d.sh * 100).toFixed(1) + "%" : ""), "#/p/" + p.k + "/" + d.iso, "price", "出口 " + d.iso + " " + cregion(d.iso)); }
+  for (const [iso, c] of Object.entries(S.L.countries)) if (c[0]) add(c[0], (c[2] ? c[2] + " · " : "") + "从中国进口", "#/c/" + iso, "geo", iso + " " + (c[1] || ""));
+  for (const c of S.L.companies) add(c.zh, (c.a_code ? c.a_code + " · " : "") + "出口去向", "#/co/" + c.id, "co", (c.en || "") + " " + c.id);
+  return out;
+}
+// ryantey2003 · how fresh the data is, in this device's own clock, and when the next prices land (the SMM refresh goes online about 13:15 Kuala Lumpur time on weekdays)
+const rzPad = n => String(n).padStart(2, "0");
+const rzWhen = iso => { const d = new Date(iso); return isNaN(d) ? "" : rzPad(d.getMonth() + 1) + "-" + rzPad(d.getDate()) + " " + rzPad(d.getHours()) + ":" + rzPad(d.getMinutes()); };
+const rzSmmAt = () => { const d = new Date(Date.UTC(2026, 0, 5, 5, 15)); return rzPad(d.getHours()) + ":" + rzPad(d.getMinutes()); };
+let findOnce = false;
+function findPublish(){
+  RZFIND.init({lib: "trade", sites: {research: libUrl("research"), cost: libUrl("cost")}, kid: S.kid}); RZFIND.publish(findTargets()); RZFIND.attach($("q"));
+  if (!findOnce) { findOnce = true;   // Enter with nothing picked in the list: the search page (products, countries, companies, policies)
+    $("q").addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.defaultPrevented && !ev.isComposing) { const v = $("q").value.trim(); if (v) { RZFIND.close(); location.hash = "#/q/" + encodeURIComponent(v); } } }); }
+}
+const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+function findAfter(kind){
+  RZFIND.attach($("hq")); RZFIND.land($("view"));
+  const h1 = document.querySelector("#view .rz2003-head h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : "", hash = location.hash;
+  if (kind !== "q") $("q").value = "";
+  if (kind === "q" || !kind || !title || hash.length < 3) return;
+  RZFIND.visit(hash, title);
+  if (!h1.querySelector(".rz2003-pin")) h1.insertAdjacentHTML("beforeend", '<button type="button" class="rz2003-pin" data-pin data-lib="trade" aria-pressed="' + RZFIND.pinned(hash) + '" title="设为常用：在搜索框和首页一点就到" aria-label="设为常用">' + PIN_SVG + "</button>");
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-pin]"); if (!b) return; const h1 = b.closest("h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : ""; b.setAttribute("aria-pressed", RZFIND.pin(location.hash, title)); });
+
 /* ---------- directory ---------- */
 function navHtml(){
   let i = 0;
@@ -2721,6 +3106,7 @@ function route(){
   xlTables($("view"));
   if (TI.mount) { const m = TI.mount; TI.mount = null; m(); }
   menu(false); window.scrollTo(0, 0);
+  findAfter(kind);
 }
 window.addEventListener("hashchange", route);
 $("view").addEventListener("submit", ev => { if (ev.target.id !== "heroSearch") return; ev.preventDefault(); const v = $("hq").value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); });
@@ -2740,15 +3126,18 @@ darkMQ.addEventListener("change", themeBtn); themeBtn();
 addEventListener("storage", ev => { if (ev.key === THEME_KEY) { if (ev.newValue === "light" || ev.newValue === "dark") document.documentElement.dataset.theme = ev.newValue; else delete document.documentElement.dataset.theme; themeBtn(); } });
 $("menuBtn").addEventListener("click", () => wide() ? sideHidden(false, true) : menu(!document.body.classList.contains("rz2003-menu-open")));
 $("sideFold").addEventListener("click", () => wide() ? sideHidden(true, true) : menu(false));
-$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION_STORE); } catch (e) {} location.hash = ""; location.reload(); });
+$("lockBtn").addEventListener("click", () => { RZFIND.forget(); try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION_STORE); } catch (e) {} location.hash = ""; location.reload(); });
 $("refreshBtn").addEventListener("click", async () => {
   const bt = $("refreshBtn"); bt.disabled = true; bt.textContent = "正在刷新…";
   try { const key = await fetchJson(FILES.key); if (key.kid !== S.kid) { location.reload(); return; }
-    const box = await fetchJson(FILES.data); S.L = JSON.parse(await unseal(S.dataKey, box)); S.pages.clear(); for (const k of Object.keys(TI.apps)) delete TI.apps[k]; showSynced(); renderTicker(); route(); bt.textContent = "已刷新"; }
+    const was = JSON.stringify(S.L.asof), box = await fetchJson(FILES.data); S.L = JSON.parse(await unseal(S.dataKey, box)); S.pages.clear(); for (const k of Object.keys(TI.apps)) delete TI.apps[k]; showSynced(); renderTicker(); findPublish(); route();
+    const same = was === JSON.stringify(S.L.asof); bt.textContent = same ? "已是最新" : "已刷新";
+    if (same) { showSynced("已经是最新的。GTT 每月 23 日后更新，SMM 海关数据每个工作日 " + rzSmmAt() + " 后更新。"); setTimeout(() => showSynced(), 9000); } }
   catch (e) { bt.textContent = "刷新失败"; }
   setTimeout(() => { bt.disabled = false; bt.textContent = "刷新"; }, 1400);
 });
-const showSynced = () => { $("synced").textContent = "数据截至 " + (S.L.updated || ""); };
+// what each source reaches: GTT (China's own export declarations), 腾道, SMM customs series; GTT is pulled on the 23rd of each month
+const showSynced = note => { const a = S.L.asof || {}; $("synced").innerHTML = note ? esc(note) : "数据截至 " + esc(S.L.updated || "") + "<br>GTT 到 " + esc(Object.values(a.gttCn || {}).sort().pop() || a.gtt || "") + "，腾道到 " + esc(a.tendata || "") + "<br>GTT 每月 23 日后更新"; };
 
 /* export tape (same look as the research site's price tape): each product's latest month and change on the month before */
 function renderTicker(){
@@ -2771,7 +3160,7 @@ async function enter(data){
   $("libs").innerHTML = libsHtml(); $("nav").innerHTML = navHtml(); showSynced(); renderTicker();
   const w = S.who && S.who.s !== "owner" ? S.who : null;
   $("who").hidden = !w; if (w) $("who").innerHTML = "访客 <b>" + esc(w.n || "未署名") + "</b>" + (w.x ? "<br>密码有效至 " + esc(w.x) : "");
-  $("lock").hidden = true; $("app").hidden = false; document.body.dataset.page = "app"; route();
+  $("lock").hidden = true; $("app").hidden = false; document.body.dataset.page = "app"; findPublish(); route();
 }
 
 /* ---------- lock screen ---------- */
