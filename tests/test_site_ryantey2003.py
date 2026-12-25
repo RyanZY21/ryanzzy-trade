@@ -90,13 +90,16 @@ class Server:
         self.httpd.shutdown(); self.httpd.server_close()
 
 
-class TradeSiteTest(unittest.TestCase):
+class SiteCase(unittest.TestCase):
+    """the site served from a temporary folder with encrypted fixtures; TWEAK (bytes → bytes) changes the library before it is encrypted"""
+    TWEAK = None
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
         shutil.copy(os.path.join(ROOT, "index.html"), cls.tmp)
         shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(cls.tmp, "assets"))
-        cls.raw = make_data(cls.tmp)
+        cls.raw = make_data(cls.tmp, tweak=cls.TWEAK)
         cls.srv = Server(cls.tmp)
         cls.pw = sync_playwright().start()
         cls.browser = cls.pw.chromium.launch()
@@ -122,6 +125,8 @@ class TradeSiteTest(unittest.TestCase):
         p.fill("#pw", PASSWORD); p.click("#goBtn")
         p.wait_for_selector("#app:not([hidden])", timeout=30000)
 
+
+class TradeSiteTest(SiteCase):
     def test_wrong_password(self):
         p = self.page(); p.goto(self.srv.url)
         p.fill("#pw", "nope"); p.click("#goBtn")
@@ -151,6 +156,18 @@ class TradeSiteTest(unittest.TestCase):
         p.wait_for_function("location.hash.startsWith('#/q/')")
         p.wait_for_selector('#view a[href="#/co/longi"]')
 
+    def test_home_first_screen_and_big_screen_sizes(self):
+        """ryantey2003 · the first row of product cards is on the first screen of a 1440x900 laptop, and type does not balloon on a 2560 screen."""
+        p = self.page(); p.set_viewport_size({"width": 1440, "height": 900}); self.unlock(p)
+        box = p.evaluate("(() => { const r = document.querySelector('.rz2003-tl-card').getBoundingClientRect(); return [r.top, r.bottom]; })()")
+        self.assertLess(box[1], 900); self.assertGreater(box[0], 300)
+        self.assertLessEqual(p.evaluate("document.querySelector('.rz2003-hero svg').getBoundingClientRect().height"), 241)
+        self.assertEqual(len(set(p.evaluate("[...document.querySelectorAll('.rz2003-kpi')].map(a => Math.round(a.getBoundingClientRect().top))"))), 1)   # one row
+        px = "s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize)"
+        p.set_viewport_size({"width": 2560, "height": 1440}); p.wait_for_timeout(300)
+        self.assertLessEqual(p.evaluate(px, ".rz2003-hero h1"), 48); self.assertLessEqual(p.evaluate(px, ".rz2003-kpi b"), 40)
+        self.assertLessEqual(p.evaluate(px, ".rz2003-tw td"), 15); self.assertGreaterEqual(p.evaluate(px, ".rz2003-kpi span"), 12)
+
     def test_remembered_key_from_research_site(self):
         p = self.page(remembered=True)
         p.goto(self.srv.url + "#/p/module"); p.reload()
@@ -176,7 +193,7 @@ class TradeSiteTest(unittest.TestCase):
         self.assertEqual(p.locator('#view a[href="https://ryanzy21.github.io/ryanzzy-research/#/g/NLD"]').count(), 1)
         p.goto(self.srv.url + "#/p/module/IND")
         t = p.locator("#view").inner_text()
-        self.assertIn("出口到印度的企业", t); self.assertIn("印度组件 ALMM 测试政策", t); self.assertIn("组件出口 · 印度（测试）", t)
+        self.assertIn("出口到印度的企业", t); self.assertIn("印度组件 ALMM 测试政策", t); self.assertIn("组件出口 · 印度", t)
         p.goto(self.srv.url + "#/c/NLD")
         self.assertIn("中国出口到荷兰，按品目", p.locator("#view").inner_text())
         p.goto(self.srv.url + "#/co/jinko")
@@ -192,6 +209,22 @@ class TradeSiteTest(unittest.TestCase):
         self.assertIn("光伏合计", p.locator(".rz2003-tl-cmp thead").inner_text())
         p.goto(self.srv.url + "#/c")
         self.assertIn("荷兰", p.locator("#view").inner_text())
+
+    def test_smm_series_match_the_country_exactly(self):
+        """ryantey2003 · 「组件出口 · 印度尼西亚」 is Indonesia's, not India's: the text after the last 「·」 must equal the country name
+        (俄罗斯联邦 is how SMM writes 俄罗斯)."""
+        titles = "[...document.querySelectorAll('#view .rz2003-tl-chart h3')].map(h => h.firstChild.textContent)"
+        p = self.page(); self.unlock(p, "#/p/module/IND")
+        got = p.evaluate(titles)
+        self.assertIn("组件出口 · 印度", got); self.assertNotIn("组件出口 · 印度尼西亚", got); self.assertNotIn("组件出口 · 印度（测试）", got)
+        p.goto(self.srv.url + "#/p/module/IDN")
+        got = p.evaluate(titles)
+        self.assertIn("组件出口 · 印度尼西亚", got); self.assertNotIn("组件出口 · 印度", got)
+        p.goto(self.srv.url + "#/c/IND")
+        t = p.locator(".rz2003-tl-grp").inner_text()
+        self.assertIn("工业硅出口 · 印度", t); self.assertIn("1,500", t); self.assertNotIn("印度尼西亚", t); self.assertNotIn("2,600", t)
+        p.goto(self.srv.url + "#/c/RUS")
+        self.assertIn("工业硅出口 · 俄罗斯联邦", p.locator(".rz2003-tl-grp").inner_text())
 
     def test_session_key_from_another_library(self):
         """same tab, no "remember": the research or cost library leaves the key in sessionStorage"""
@@ -304,6 +337,83 @@ class TradeSiteTest(unittest.TestCase):
         p = ctx.new_page(); p.goto(self.srv.url + "#/p/module")
         p.fill("#pw", PASSWORD); p.click("#goBtn"); p.wait_for_selector("#app:not([hidden])", timeout=30000)
         self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), 392)
+
+
+# ---------- a fuller fake library (ryantey2003): 26 months, 20 destinations, a month whose ranking differs from the 12-month ranking ----------
+def month_list(start, n):
+    y, m = int(start[:4]), int(start[5:])
+    out = []
+    for _ in range(n):
+        out.append("%04d-%02d" % (y, m))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+GM = month_list("2024-05", 26)          # GTT months 2024-05 … 2026-06
+LAST = 24                               # 2026-05: the last complete month; 2026-06 is partial
+# destination → dollars a month; the 12-month ranking follows this order
+DEST = [("NLD", 3.0e6), ("BRA", 2.6e6), ("PAK", 2.4e6), ("SAU", 2.0e6), ("PHL", 1.5e6), ("ARE", 1.0e6), ("ESP", 9e5), ("AUS", 8e5), ("JPN", 7e5), ("DEU", 6e5),
+        ("FRA", 5e5), ("ITA", 4.5e5), ("POL", 4e5), ("GBR", 3.5e5), ("TUR", 3e5), ("IND", 2.5e5), ("USA", 2e5), ("ZAF", 1.5e5), ("CHL", 1e5), ("IDN", 5e4)]
+SPIKE = {"SAU": 2.0, "ARE": 2.5, "NLD": 0.9, "BRA": 0.5, "PAK": 0.25}   # the latest complete month only: 沙特, 荷兰, 阿联酋, 菲律宾, 巴西 lead it
+
+
+def dest_value(iso, i):
+    """dollars China declared to `iso` in month index i: 80% of the base up to a year before the latest month, the base after, a twist in the latest month"""
+    base = dict(DEST)[iso]
+    return round(base * (0.8 if i <= LAST - 12 else 0.3 if i > LAST else SPIKE.get(iso, 1.0) if i == LAST else 1.0))
+
+
+def rich(body):
+    d = json.loads(body)
+    n = len(GM)
+    rows = lambda f, kg=2.5: [[i, f(i), round(f(i) / kg), f(i), round(f(i) / kg)] for i in range(n)]
+    cnx = {iso: rows(lambda i, iso=iso: dest_value(iso, i)) for iso, _ in DEST}
+    cnx["_"] = rows(lambda i: sum(dest_value(iso, i) for iso, _ in DEST))
+    li = {"lithium": 8e5, "lithium/283691": 5e5, "lithium/282520": 3e5}
+    d["gtt"] = {"months": GM, "partial": {"module": [GM[-1]], "lithium": [GM[-1]]},
+                "cnx": dict({"module": cnx}, **{k: {"NLD": rows(lambda i, v=v: round(v), kg=(20 if k.endswith("691") else 16)), "_": rows(lambda i, v=v: round(v), kg=(20 if k.endswith("691") else 16))} for k, v in li.items()}),
+                "imp": {"module": {}}}
+    d["asof"] = {"gtt": GM[-1], "gttCn": {"module": GM[LAST], "lithium": GM[LAST]}, "smm": "2026-06-24", "tendata": "2026-06"}
+    d["updated"] = "2026-06"
+    return json.dumps(d, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+class TradeHabitsTest(SiteCase):
+    """ryantey2003 · how the pages answer the everyday questions (the latest month's top destinations, …), on the fuller fake library"""
+    TWEAK = staticmethod(rich)
+
+    def dest_names(self, p, k=5):
+        return p.evaluate("k => [...document.querySelectorAll('.rz2003-lt tbody tr')].filter(r => !r.hidden).slice(0, k).map(r => r.cells[1].innerText.trim())", k)
+
+    def test_destinations_by_month_or_by_12_months(self):
+        by_month, by_year = ["沙特阿拉伯", "荷兰", "阿联酋", "菲律宾", "巴西"], ["荷兰", "巴西", "巴基斯坦", "沙特阿拉伯", "菲律宾"]
+        p = self.page(); self.unlock(p)
+        self.assertIn("5 月前五：" + "、".join(by_month), p.locator('.rz2003-tl-card[data-p="module"]').inner_text())
+        p.goto(self.srv.url + "#/p/module")
+        self.assertEqual(self.dest_names(p), by_month)                       # ranked like the home card
+        row = p.locator(".rz2003-lt tbody tr").first.inner_text().split()
+        self.assertEqual(row[:2], ["1", "沙特阿拉伯"]); self.assertIn("▲100.0%", row); self.assertIn("▲150.0%", row)   # 环比 4.0 / 2.0, 同比 4.0 / 1.6
+        self.assertEqual(p.evaluate("[...document.querySelectorAll('.rz2003-lt tbody tr')].filter(r => !r.hidden).length"), 15)
+        self.assertNotIn("印度", self.dest_names(p, 15))                      # the 16th by 12 months, the 16th in the month
+        p.click('.rz2003-lt [data-lt-chip="m12"]')
+        self.assertEqual(self.dest_names(p), by_year)
+        self.assertEqual(p.get_attribute('.rz2003-lt th[data-lt-col="m12"]', "aria-sort"), "descending")
+        p.reload(); p.wait_for_selector(".rz2003-lt tbody tr")                # the choice is remembered on this device
+        self.assertEqual(self.dest_names(p), by_year)
+        self.assertEqual(p.get_attribute('.rz2003-lt [data-lt-chip="m12"]', "aria-pressed"), "true")
+        p.click(".rz2003-lt [data-lt-more]")
+        self.assertEqual(p.evaluate("[...document.querySelectorAll('.rz2003-lt tbody tr')].filter(r => !r.hidden).length"), 20)
+        p.fill(".rz2003-lt [data-lt-find]", "印度")
+        self.assertEqual(p.evaluate("[...document.querySelectorAll('.rz2003-lt tbody tr')].filter(r => !r.hidden).map(r => r.cells[0].innerText + ' ' + r.cells[1].innerText.trim())"), ["16 印度", "20 印度尼西亚"])
+        p.fill(".rz2003-lt [data-lt-find]", "")
+        p.click('.rz2003-lt th [data-lt-sort="yoy"]')                         # a column name sorts too; again turns it round
+        self.assertEqual(self.dest_names(p, 2), ["阿联酋", "沙特阿拉伯"])
+        p.click('.rz2003-lt th [data-lt-sort="yoy"]')
+        self.assertEqual(self.dest_names(p, 1), ["巴基斯坦"])
+        with p.expect_download() as dl:                                       # the table's own Excel keeps every destination, in dollars
+            p.click(".rz2003-lt .rz2003-lt-bar [data-xl]")
+        book = read_xlsx(dl.value.path())
+        self.assertEqual(len(book["目的地"]), 21); self.assertIn(["沙特阿拉伯", "SAU", "中东", 4000000.0], [r[:4] for r in book["目的地"]])
 
 
 if __name__ == "__main__":
