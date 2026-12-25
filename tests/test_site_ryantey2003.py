@@ -7,6 +7,7 @@ The tests encrypt the small fixtures in tests/fixtures_ryantey2003/ (made by the
 with a test password in a temporary folder; they never read or change the real data/ files.
 """
 import base64
+import datetime
 import functools
 import gzip
 import hashlib
@@ -75,6 +76,19 @@ def read_xlsx(path):
         out[sh.get("name")] = rows
     return out
 
+
+ROWS = "[...document.querySelectorAll('[data-ryantey2003=block] tr[data-seg]')].map(r => r.dataset.seg)"
+row_of = lambda name: '[data-ryantey2003=block] tr[data-seg="%s"]' % name
+
+
+def page_source(first, last):
+    """ryantey2003 · a piece of the page's own script, from the line that starts with `first` up to the line that starts with `last`"""
+    with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+        s = f.read()
+    a = s.index("\n" + first) + 1
+    return s[a:s.index("\n" + last, a)]
+
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -133,14 +147,14 @@ class TradeSiteTest(SiteCase):
         p.wait_for_function("document.querySelector('#lockMsg').textContent.includes('密码不对')", timeout=30000)
         self.assertFalse(p.is_visible("#app"))
 
-    def test_home_cards_and_library_switch(self):
+    def test_home_blocks_and_library_switch(self):
         p = self.page(); self.unlock(p)
-        cards = p.locator(".rz2003-tl-card")
-        self.assertEqual(cards.count(), 11)
-        mod = p.locator('.rz2003-tl-card[data-p="module"]').inner_text()
-        self.assertIn("150万", mod); self.assertIn("荷兰", mod); self.assertIn("2025-06", mod)
-        si = p.locator('.rz2003-tl-card[data-p="silicon"]').inner_text()
-        self.assertIn("6.50万", si); self.assertIn("出口量", si); self.assertIn("SMM", si); self.assertIn("出口额", mod)
+        self.assertEqual(p.locator("[data-ryantey2003=blocks] .hd b").all_inner_texts(), ["光伏", "储能", "电力", "AIDC"])
+        self.assertEqual(p.evaluate(ROWS), ["工业硅", "组件", "锂盐"])                      # the home tables keep to what has numbers, in the map's order
+        mod = p.locator(row_of("组件")).inner_text()
+        self.assertIn("150.0 万美元", mod); self.assertIn("荷兰", mod); self.assertIn("2025-06", mod)
+        si = p.locator(row_of("工业硅")).inner_text()
+        self.assertIn("6.50 万吨", si); self.assertIn("出口量", si); self.assertIn("SMM", p.inner_text(".rz2003-cdsrc")); self.assertIn("出口额", mod)
         libs = p.locator("#libs a")
         self.assertEqual(libs.all_inner_texts(), ["知识库", "贸易库", "成本库"])
         self.assertEqual(libs.nth(0).get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/")
@@ -157,16 +171,16 @@ class TradeSiteTest(SiteCase):
         p.wait_for_selector('#view a[href="#/co/longi"]')
 
     def test_home_first_screen_and_big_screen_sizes(self):
-        """ryantey2003 · the first row of product cards is on the first screen of a 1440x900 laptop, and type does not balloon on a 2560 screen."""
+        """ryantey2003 · the four blocks and the head of the first table are on the first screen of a 1440x900 laptop; type does not balloon on a 2560 screen."""
         p = self.page(); p.set_viewport_size({"width": 1440, "height": 900}); self.unlock(p)
-        box = p.evaluate("(() => { const r = document.querySelector('.rz2003-tl-card').getBoundingClientRect(); return [r.top, r.bottom]; })()")
-        self.assertLess(box[1], 900); self.assertGreater(box[0], 300)
+        box = p.evaluate("(() => { const r = document.querySelector('.rz2003-tl-blocks').getBoundingClientRect(), t = document.querySelector('.rz2003-tl-blk tbody tr').getBoundingClientRect(); return [r.top, r.bottom, t.top]; })()")
+        self.assertLess(box[1], 800); self.assertGreater(box[0], 300); self.assertLess(box[2], 900)
         self.assertLessEqual(p.evaluate("document.querySelector('.rz2003-hero svg').getBoundingClientRect().height"), 241)
         self.assertEqual(len(set(p.evaluate("[...document.querySelectorAll('.rz2003-kpi')].map(a => Math.round(a.getBoundingClientRect().top))"))), 1)   # one row
         px = "s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize)"
         p.set_viewport_size({"width": 2560, "height": 1440}); p.wait_for_timeout(300)
         self.assertLessEqual(p.evaluate(px, ".rz2003-hero h1"), 48); self.assertLessEqual(p.evaluate(px, ".rz2003-kpi b"), 40)
-        self.assertLessEqual(p.evaluate(px, ".rz2003-tw td"), 15); self.assertGreaterEqual(p.evaluate(px, ".rz2003-kpi span"), 12)
+        self.assertLessEqual(p.evaluate(px, ".rz2003-tw:not(.rz2003-tl-blk) td"), 15); self.assertLessEqual(p.evaluate(px, ".rz2003-tl-blk td b"), 18); self.assertGreaterEqual(p.evaluate(px, ".rz2003-kpi span"), 12)
 
     def test_remembered_key_from_research_site(self):
         p = self.page(remembered=True)
@@ -177,14 +191,15 @@ class TradeSiteTest(SiteCase):
     def test_product_page_links(self):
         p = self.page(); self.unlock(p, "#/p/module")
         v = p.locator("#view")
-        self.assertIn("最新月 2025-06", v.inner_text())
+        self.assertIn("最新月出口额 · 2025-06", v.inner_text())
         self.assertEqual(p.locator("#view a[data-lib=cost]").first.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-cost/#/p/module")
         self.assertEqual(p.locator('#view a[href="https://ryanzy21.github.io/ryanzzy-research/#/n/pv:module"]').count(), 1)
         self.assertEqual(p.locator('#view a[href="#/p/module/NLD"]').count() >= 1, True)
-        self.assertEqual(p.locator('#view a[href="https://ryanzy21.github.io/ryanzzy-cost/#/p/module/NLD"]').count(), 1)
         self.assertIn("晶科能源", v.inner_text()); self.assertEqual(p.locator('#view a[href="#/co/jinko"]').count() >= 1, True)
         self.assertEqual(p.locator('#view a[href="https://ryanzy21.github.io/ryanzzy-research/#/e/t-pol-in"]').count(), 1)
         self.assertNotIn("不上网站", v.inner_text())
+        p.goto(self.srv.url + "#/p/module/NLD"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('荷兰')")
+        self.assertEqual(p.locator('#view a[href="https://ryanzy21.github.io/ryanzzy-cost/#/p/module/NLD"]').count(), 1)
 
     def test_product_country_country_company(self):
         p = self.page(); self.unlock(p, "#/p/module/NLD")
@@ -239,13 +254,13 @@ class TradeSiteTest(SiteCase):
     def test_grouped_by_chain_and_sub_items(self):
         p = self.page(); self.unlock(p, "#/c/NLD")
         grp = p.locator(".rz2003-tl-grp").first.inner_text()
-        for t in ("光伏", "组件", "锂", "锂盐", "碳酸锂"):
+        for t in ("光伏", "组件", "储能", "锂盐", "碳酸锂"):
             self.assertIn(t, grp)
         self.assertLess(grp.index("光伏"), grp.index("组件")); self.assertLess(grp.index("锂盐"), grp.index("碳酸锂"))
         p.goto(self.srv.url + "#/c")
         head = p.locator(".rz2003-tl-cmp thead").inner_text()
-        self.assertIn("光伏合计", head); self.assertIn("锂合计", head); self.assertNotIn("碳酸锂", head)
-        p.click('.rz2003-subnav a:has-text("锂")')
+        self.assertIn("光伏合计", head); self.assertIn("储能合计", head); self.assertNotIn("碳酸锂", head)
+        p.click('.rz2003-subnav a:has-text("储能")')
         p.wait_for_function("document.querySelector('.rz2003-tl-cmp thead').innerText.includes('碳酸锂')")   # hashchange redraws after the address changes
         head = p.locator(".rz2003-tl-cmp thead").inner_text()
         self.assertIn("碳酸锂", head); self.assertNotIn("组件", head)
@@ -282,7 +297,7 @@ class TradeSiteTest(SiteCase):
         p.keyboard.press("/"); self.assertEqual(p.evaluate("document.activeElement.id"), "q")
         p.keyboard.type("组件"); p.wait_for_timeout(400)
         rows = p.locator("#rzFind a")
-        self.assertIn("组件出口", rows.first.inner_text()); self.assertIn("环比", rows.first.inner_text())   # the latest month and its change, in the list
+        self.assertIn("组件进出口", rows.first.inner_text()); self.assertIn("环比", rows.first.inner_text())   # the latest month and its change, in the list
         cost = p.locator("#rzFind a", has_text="TOPCon 183 组件 成本")
         self.assertEqual(cost.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-cost/#/p/module/topcon-183"); self.assertEqual(cost.locator(".lb").inner_text(), "成")
         p.keyboard.press("ArrowDown"); p.keyboard.press("Enter"); p.wait_for_timeout(600)
@@ -303,7 +318,7 @@ class TradeSiteTest(SiteCase):
 
     def test_month_parameter(self):
         p = self.page(); self.unlock(p, "#/p/module?m=2025-04")
-        self.assertIn("所选月 2025-04", p.locator("#view").inner_text())
+        self.assertIn("所选月出口额 · 2025-04", p.locator("#view").inner_text())
 
     def test_platform(self):
         p = self.page(); self.unlock(p, "#/x/gtt/module")
@@ -391,6 +406,8 @@ def rich(body):
     d["smm"]["silicon"] = [si("工业硅月度出口量", lambda i: 60000.0 if i == LAST else 40000.0 if i <= LAST - 12 else 50000.0), si("工业硅出口 · 印度", lambda i: 5000.0), si("工业硅出口 · 日本", lambda i: 9000.0), si("工业硅出口 · 俄罗斯联邦", lambda i: 1000.0)]
     d["smm"]["aux"] = [line("银粉出口量（总计）", "吨", v=(0.3, 0.2, 0.5, 0.2)), line("光伏玻璃出口量（海关）", "吨", v=(200000.0, 190000.0, 220000.0, 210000.0))]
     d["smm"]["ore"] = [line("锂精矿月度进口量（总计）", "吨", v=(500000.0, 550000.0, 580000.0, 600000.0))]
+    d["smm"]["material"] = [line("磷酸铁锂出口量（总计）", "吨", v=(11000.0, 12000.0, 12500.0, 15000.0)), line("三元正极材料（NCM）进口量（总计）", "吨", v=(4000.0, 5000.0, 6000.0, 6600.0)),
+                            line("人造石墨出口量（季度）", "吨", "季", ["2025-06", "2025-09", "2025-12", "2026-03"], (90000.0, 100000.0, 110000.0, 99000.0)), line("湿法隔膜（乙烯聚合物）出口量", "吨", v=(7000.0, 7200.0, 7500.0, 9000.0))]
     d["policy"] += [{"c": ["USA" if j % 2 == 0 else "NLD"], "d": "2026-05-%02d" % (j + 1), "id": "t-%d" % j, "p": ["module"], "r": ["测试"], "s": "测试", "t": "测试条目 %d" % j, "y": "note" if j % 3 else "meeting"} for j in range(8)]
     d["td"] = {"ex": d["td"]["ex"], "months": TM, "partial": {"module": [TM[-1]]}, "rows": td}
     return json.dumps(d, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -401,35 +418,35 @@ class TradeHabitsTest(SiteCase):
     TWEAK = staticmethod(rich)
 
     def dest_names(self, p, k=5):
-        return p.evaluate("k => [...document.querySelectorAll('.rz2003-lt tbody tr')].filter(r => !r.hidden).slice(0, k).map(r => r.cells[1].innerText.trim())", k)
+        return p.evaluate("k => [...document.querySelectorAll('.rz2003-tl-split .rz2003-lt tbody tr')].filter(r => !r.hidden).slice(0, k).map(r => r.cells[1].innerText.trim())", k)
 
     def test_destinations_by_month_or_by_12_months(self):
         by_month, by_year = ["沙特阿拉伯", "荷兰", "阿联酋", "菲律宾", "巴西"], ["荷兰", "巴西", "巴基斯坦", "沙特阿拉伯", "菲律宾"]
         p = self.page(); self.unlock(p)
-        self.assertIn("5 月前五：" + "、".join(by_month), p.locator('.rz2003-tl-card[data-p="module"]').inner_text())
+        self.assertEqual(p.locator(row_of("组件") + " .tp").inner_text(), "、".join(by_month[:3]))
         p.goto(self.srv.url + "#/p/module")
-        self.assertEqual(self.dest_names(p), by_month)                       # ranked like the home card
-        row = p.locator(".rz2003-lt tbody tr").first.inner_text().split()
+        self.assertEqual(self.dest_names(p), by_month)                       # ranked like the home table
+        row = p.locator(".rz2003-tl-split .rz2003-lt tbody tr").first.inner_text().split()
         self.assertEqual(row[:2], ["1", "沙特阿拉伯"]); self.assertIn("▲100.0%", row); self.assertIn("▲150.0%", row)   # 环比 4.0 / 2.0, 同比 4.0 / 1.6
-        self.assertEqual(p.evaluate("[...document.querySelectorAll('.rz2003-lt tbody tr')].filter(r => !r.hidden).length"), 15)
+        self.assertEqual(p.evaluate("[...document.querySelectorAll('.rz2003-tl-split .rz2003-lt tbody tr')].filter(r => !r.hidden).length"), 10)
         self.assertNotIn("印度", self.dest_names(p, 15))                      # the 16th by 12 months, the 16th in the month
-        p.click('.rz2003-lt [data-lt-chip="m12"]')
+        p.click('.rz2003-tl-split .rz2003-lt [data-lt-chip="m12"]')
         self.assertEqual(self.dest_names(p), by_year)
-        self.assertEqual(p.get_attribute('.rz2003-lt th[data-lt-col="m12"]', "aria-sort"), "descending")
-        p.reload(); p.wait_for_selector(".rz2003-lt tbody tr")                # the choice is remembered on this device
+        self.assertEqual(p.get_attribute('.rz2003-tl-split .rz2003-lt th[data-lt-col="m12"]', "aria-sort"), "descending")
+        p.reload(); p.wait_for_selector(".rz2003-tl-split .rz2003-lt tbody tr")                # the choice is remembered on this device
         self.assertEqual(self.dest_names(p), by_year)
-        self.assertEqual(p.get_attribute('.rz2003-lt [data-lt-chip="m12"]', "aria-pressed"), "true")
-        p.click(".rz2003-lt [data-lt-more]")
-        self.assertEqual(p.evaluate("[...document.querySelectorAll('.rz2003-lt tbody tr')].filter(r => !r.hidden).length"), 20)
-        p.fill(".rz2003-lt [data-lt-find]", "印度")
-        self.assertEqual(p.evaluate("[...document.querySelectorAll('.rz2003-lt tbody tr')].filter(r => !r.hidden).map(r => r.cells[0].innerText + ' ' + r.cells[1].innerText.trim())"), ["16 印度", "20 印度尼西亚"])
-        p.fill(".rz2003-lt [data-lt-find]", "")
-        p.click('.rz2003-lt th [data-lt-sort="yoy"]')                         # a column name sorts too; again turns it round
+        self.assertEqual(p.get_attribute('.rz2003-tl-split .rz2003-lt [data-lt-chip="m12"]', "aria-pressed"), "true")
+        p.click(".rz2003-tl-split .rz2003-lt [data-lt-more]")
+        self.assertEqual(p.evaluate("[...document.querySelectorAll('.rz2003-tl-split .rz2003-lt tbody tr')].filter(r => !r.hidden).length"), 20)
+        p.fill(".rz2003-tl-split .rz2003-lt [data-lt-find]", "印度")
+        self.assertEqual(p.evaluate("[...document.querySelectorAll('.rz2003-tl-split .rz2003-lt tbody tr')].filter(r => !r.hidden).map(r => r.cells[0].innerText + ' ' + r.cells[1].innerText.trim())"), ["16 印度", "20 印度尼西亚"])
+        p.fill(".rz2003-tl-split .rz2003-lt [data-lt-find]", "")
+        p.click('.rz2003-tl-split .rz2003-lt th [data-lt-sort="yoy"]')                         # a column name sorts too; again turns it round
         self.assertEqual(self.dest_names(p, 2), ["阿联酋", "沙特阿拉伯"])
-        p.click('.rz2003-lt th [data-lt-sort="yoy"]')
+        p.click('.rz2003-tl-split .rz2003-lt th [data-lt-sort="yoy"]')
         self.assertEqual(self.dest_names(p, 1), ["巴基斯坦"])
         with p.expect_download() as dl:                                       # the table's own Excel keeps every destination, in dollars
-            p.click(".rz2003-lt .rz2003-lt-bar [data-xl]")
+            p.click(".rz2003-tl-split .rz2003-lt .rz2003-lt-bar [data-xl]")
         book = read_xlsx(dl.value.path())
         self.assertEqual(len(book["目的地"]), 21); self.assertIn(["沙特阿拉伯", "SAU", "中东", 4000000.0], [r[:4] for r in book["目的地"]])
 
@@ -454,18 +471,18 @@ class TradeHabitsTest(SiteCase):
         self.assertIn("没有出口到荷兰的企业级数据", note); self.assertEqual(p.locator('[data-ryantey2003=no-exporters] a[href="#/x/tendata/module"]').count(), 1)
 
     def test_phone_text_and_tables(self):
-        """ryantey2003 · 390 px: no text under 12px on the site's own pages, two product cards a row before the map, the name column stays while a table slides."""
+        """ryantey2003 · 390 px: no text under 12px on the site's own pages, the tables of the blocks before the map, the name column stays while a table slides."""
         ctx = self.browser.new_context(viewport={"width": 390, "height": 844}); self.addCleanup(ctx.close)
         p = ctx.new_page(); p.goto(self.srv.url); p.fill("#pw", PASSWORD); p.click("#goBtn"); p.wait_for_selector("#app:not([hidden])", timeout=30000)
         small = """() => [...document.querySelectorAll('#view *')].filter(e => (e.offsetParent || e.ownerSVGElement) && !e.closest('.rz2003-mon') && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 11.99).map(e => e.outerHTML.slice(0, 80))"""
-        for h, probe in (("#/", ".rz2003-tl-cards"), ("#/p/module", "[data-lt-chip]"), ("#/p/module/PAK", ".rz2003-metrics"), ("#/c", ".rz2003-tl-cmp"), ("#/c/NLD", ".rz2003-tl-grp"), ("#/co/jinko", ".rz2003-tl-grp"), ("#/about", ".rz2003-tl-about")):
+        for h, probe in (("#/", ".rz2003-tl-blocks"), ("#/b/ess", ".rz2003-tl-blk"), ("#/b/aidc", ".rz2003-tl-blk"), ("#/b/pv/设备", "[data-ryantey2003=empty-seg]"), ("#/p/silicon", ".rz2003-tl-mini"), ("#/p/material/负极", ".rz2003-tl-mini"), ("#/p/module", "[data-lt-chip]"), ("#/p/module/PAK", ".rz2003-metrics"), ("#/c", ".rz2003-tl-cmp"), ("#/c/NLD", ".rz2003-tl-grp"), ("#/co/jinko", ".rz2003-tl-grp"), ("#/about", ".rz2003-tl-about")):
             p.goto(self.srv.url + h); p.wait_for_selector(probe); p.wait_for_timeout(120)
             self.assertEqual(p.evaluate(small), [], h); self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), 390, h)
-        p.goto(self.srv.url + "#/"); p.wait_for_selector(".rz2003-tl-card")
-        tops = p.evaluate("[...document.querySelectorAll('.rz2003-tl-card')].slice(0, 2).map(c => Math.round(c.getBoundingClientRect().top))"); self.assertEqual(tops[0], tops[1])
-        self.assertTrue(p.evaluate("!!(document.querySelector('.rz2003-tl-cards').compareDocumentPosition(document.querySelector('.rz2003-tl-map')) & 4)"))
+        p.goto(self.srv.url + "#/"); p.wait_for_selector(".rz2003-tl-blk")
+        self.assertTrue(p.evaluate("!!([...document.querySelectorAll('.rz2003-tl-blk')].pop().compareDocumentPosition(document.querySelector('.rz2003-tl-map')) & 4)"))
+        self.assertLessEqual(p.evaluate("Math.max(...[...document.querySelectorAll('.rz2003-tl-blk')].map(b => b.scrollWidth - b.clientWidth))"), 1)   # a 环节 is a card there: nothing to slide
         p.goto(self.srv.url + "#/p/module"); p.wait_for_selector("[data-lt-chip]"); p.wait_for_timeout(150)
-        tw = ".rz2003-lt .rz2003-tw"
+        tw = ".rz2003-tl-split .rz2003-lt .rz2003-tw"
         self.assertTrue(p.evaluate("s => document.querySelector(s).classList.contains('more')", tw))        # a fade says there is more to the right
         p.evaluate("s => { const b = document.querySelector(s); b.scrollLeft = 9999; }", tw); p.wait_for_timeout(150)
         self.assertFalse(p.evaluate("s => document.querySelector(s).classList.contains('more')", tw))
@@ -474,35 +491,39 @@ class TradeHabitsTest(SiteCase):
     def test_jump_row_and_every_smm_group(self):
         """ryantey2003 · the product page has a jump row under the bar; SMM groups come monthly first, quarterly next, single countries last, and all of them open in place."""
         p = self.page(); self.unlock(p, "#/p/module")
-        self.assertEqual([x.split()[0] for x in p.locator(".rz2003-jump [data-jump]").all_inner_texts()], ["目的地", "进口国", "出口企业", "SMM", "政策"])
+        self.assertEqual([x.split()[0] for x in p.locator(".rz2003-jump [data-jump]").all_inner_texts()], ["进出口", "目的地", "进口国", "出口企业", "SMM", "政策"])
         p.click('[data-jump="s-smm"]'); p.wait_for_function("document.querySelector('[data-jump=s-smm]').getAttribute('aria-current') === 'true'")
         top = p.evaluate("[document.getElementById('s-smm').getBoundingClientRect().top, document.querySelector('.rz2003-jump').getBoundingClientRect().bottom]")
         self.assertGreaterEqual(top[0], top[1]); self.assertLess(p.evaluate("document.querySelector('.rz2003-jump').getBoundingClientRect().top"), 130)
-        titles = "[...document.querySelectorAll('#view .rz2003-tl-chart h3')].filter(h => h.innerText.includes('SMM') && h.offsetParent).map(h => h.firstChild.textContent)"
+        titles = "[...document.querySelectorAll('#view .rz2003-tl-mini h3')].filter(h => h.offsetParent).map(h => h.textContent)"
         first = p.evaluate(titles)
-        self.assertEqual(first[:4], ["中国组件月度出口量", "组件出口量", "组件月度测试 1", "组件月度测试 2"])     # 「（千克）」 left out: the unit shown is 吨
-        self.assertEqual(len(first), 8); self.assertEqual(p.inner_text("[data-smm-all]"), "显示全部 11 组")
-        p.click("[data-smm-all]"); p.wait_for_function("document.querySelectorAll('.rz2003-smm-rest svg').length === 3")
-        self.assertEqual(p.evaluate(titles)[-3:], ["组件出口（季度）", "组件出口 · 印度", "组件出口 · 荷兰"])
-        p.click("[data-smm-all]"); self.assertEqual(len(p.evaluate(titles)), 8)
+        self.assertEqual(first, ["中国组件月度出口量", "组件出口量", "组件月度测试 1"])     # 「（千克）」 left out: the unit shown is 吨
+        self.assertEqual(p.inner_text("[data-lz]"), "展开全部 11 组 SMM 海关数据"); self.assertEqual(p.locator(".rz2003-smm-rest svg").count(), 0)      # nothing drawn before it is asked for
+        p.click("[data-lz]"); p.wait_for_function("document.querySelectorAll('.rz2003-smm-rest svg').length === 8")
+        self.assertEqual(p.get_attribute("[data-lz]", "aria-expanded"), "true")
+        got = p.evaluate(titles); self.assertEqual(len(got), 11); self.assertEqual(got[3], "组件月度测试 2")
+        self.assertEqual(got[-3:], ["组件出口（季度）", "组件出口 · 印度", "组件出口 · 荷兰"])
+        p.click('#view a[href="#/p/module/NLD"] >> nth=0'); p.wait_for_function("document.querySelector('#view h1').innerText.includes('荷兰')")
+        p.go_back(); p.wait_for_function("document.querySelectorAll('.rz2003-smm-rest svg').length === 8")                   # back: what was open is open again
+        p.click("[data-lz]"); self.assertEqual(len(p.evaluate(titles)), 3)
 
     def test_quantities_in_gw(self):
-        """ryantey2003 · SMM's GW beside GTT's dollars: the tile, dollars per W, the home card, a column by destination; small numbers keep their decimals."""
+        """ryantey2003 · SMM's GW beside GTT's dollars: the tile, dollars per W, the home table, a column by destination; small numbers keep their decimals."""
         p = self.page(); self.unlock(p)
-        self.assertIn("24.6 GW", p.inner_text('.rz2003-tl-card[data-p="module"]')); self.assertNotIn("GW", p.inner_text('.rz2003-tl-card[data-p="lithium"]'))
+        self.assertIn("24.6 GW", p.inner_text(row_of("组件"))); self.assertNotIn("GW", p.inner_text(row_of("锂盐")))
         p.goto(self.srv.url + "#/p/module"); p.wait_for_selector("[data-lt-chip]")
         tiles = p.inner_text(".rz2003-metrics")
         self.assertIn("24.6 GW", tiles); self.assertIn("环比 ▲11.8%", tiles)
         usd = sum(dest_value(iso, LAST) for iso, _ in DEST)
         self.assertIn("折合 %.3f 美元/W" % (usd / 24.6e9), tiles)
-        self.assertIn("出口量（GW）", p.inner_text(".rz2003-lt thead"))
-        cell = "iso => { const r = [...document.querySelectorAll('.rz2003-lt tbody tr')].find(r => r.innerHTML.includes('#/p/module/' + iso)); return r.cells[5].textContent; }"
+        self.assertIn("出口量（GW）", p.inner_text(".rz2003-tl-split .rz2003-lt thead"))
+        cell = "iso => { const r = [...document.querySelectorAll('.rz2003-tl-split .rz2003-lt tbody tr')].find(r => r.innerHTML.includes('#/p/module/' + iso)); return r.cells[5].textContent; }"
         self.assertEqual([p.evaluate(cell, x) for x in ("NLD", "IND", "SAU")], ["1.80", "0.34", "—"])
         p.click('.rz2003-lt th [data-lt-sort="gw"]'); self.assertEqual(self.dest_names(p, 2), ["荷兰", "印度"])
-        self.assertIn("24.6", p.evaluate("[...document.querySelectorAll('#s-smm ~ .rz2003-tl-grid2 .el')].map(t => t.textContent)"))
+        self.assertIn("24.6 GW", p.locator("#s-smm ~ .rz2003-tl-grid3 .nv b").all_inner_texts())
         p.goto(self.srv.url + "#/p/module/IND"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('印度')")
         self.assertIn("0.34 GW", p.inner_text(".rz2003-metrics"))
-        self.assertIn("0.34", p.evaluate("[...document.querySelectorAll('#view .rz2003-tl-chart .el')].map(t => t.textContent)"))
+        self.assertIn("0.34 GW", p.locator("#view .rz2003-tl-mini .nv b").all_inner_texts())
         p.goto(self.srv.url + "#/p/module/SAU"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('沙特')")
         self.assertNotIn("GW", p.inner_text(".rz2003-metrics"))
 
@@ -520,15 +541,15 @@ class TradeHabitsTest(SiteCase):
         self.assertIn("展开全部 10 条", p.inner_text(".rz2003-polbox")); p.wait_for_timeout(100)
         self.assertLess(abs(p.evaluate("document.getElementById('s-pol').getBoundingClientRect().top") - 130), 60)
 
-    def test_home_cards_say_what_they_measure(self):
-        """ryantey2003 · products GTT does not cover are read by a named series; 出口额 / 出口量 / 进口量 stands by the name, 吨 from 10,000 up in 万; full rows."""
+    def test_home_rows_say_what_they_measure(self):
+        """ryantey2003 · products GTT does not cover are read by a named series; 出口量 / 进口量 stands under the figure, in its own column, 吨 from 10,000 up in 万; the blocks end at one edge."""
         p = self.page(); p.set_viewport_size({"width": 1440, "height": 900}); self.unlock(p)
-        aux, ore = p.inner_text('.rz2003-tl-card[data-p="aux"]'), p.inner_text('.rz2003-tl-card[data-p="ore"]')
-        self.assertIn("光伏玻璃出口量（海关）", aux); self.assertIn("21.00万", aux); self.assertIn("出口量", aux)
-        self.assertIn("进口量", ore); self.assertIn("60.00万", ore); self.assertNotIn("出口", ore)
+        aux, ore = p.locator(row_of("辅材") + " td").all_inner_texts(), p.locator(row_of("锂矿") + " td").all_inner_texts()
+        self.assertIn("光伏玻璃出口量", aux[1]); self.assertIn("21.00 万吨", aux[1]); self.assertEqual(aux[5], "—")
+        self.assertIn("进口量", ore[5]); self.assertIn("60.00 万吨", ore[5]); self.assertEqual(ore[1], "—"); self.assertNotIn("出口", "".join(ore))
         tape = p.locator("#tickTrack .grp").first
         self.assertIn("锂矿：锂精矿月度进口量（总计）", tape.locator('a[href="#/p/ore"]').get_attribute("title")); self.assertIn("进口", tape.locator('a[href="#/p/ore"]').inner_text())
-        rights = p.evaluate("(() => { const b = document.querySelector('.rz2003-tl-cards').getBoundingClientRect().right, m = {}; for (const c of document.querySelector('.rz2003-tl-cards').children) { const r = c.getBoundingClientRect(); m[Math.round(r.top)] = Math.max(m[Math.round(r.top)] || 0, r.right); } return Object.values(m).map(x => Math.round(b - x)); })()")
+        rights = p.evaluate("(() => { const b = document.querySelector('.rz2003-tl-blocks').getBoundingClientRect().right, m = {}; for (const c of document.querySelector('.rz2003-tl-blocks').children) { const r = c.getBoundingClientRect(); m[Math.round(r.top)] = Math.max(m[Math.round(r.top)] || 0, r.right); } return Object.values(m).map(x => Math.round(b - x)); })()")
         self.assertTrue(rights and all(abs(x) <= 1 for x in rights), rights)
 
     def test_how_far_each_source_reaches(self):
@@ -552,7 +573,7 @@ class TradeHabitsTest(SiteCase):
     def test_importers_count_twelve_months_of_their_own(self):
         """ryantey2003 · a country that has reported one month less is summed to its own last month (12 months, not 11) and says so; months nobody declared are 「未报」."""
         p = self.page(); self.unlock(p, "#/p/module")
-        row = "n => { let t = document.getElementById('s-imp').nextElementSibling; while (!t.querySelector('tbody')) t = t.nextElementSibling; return [...t.querySelectorAll('tbody tr')].map(r => [...r.cells].map(c => c.innerText.trim())).find(r => r[0] === n); }"
+        row = "n => { let t = document.getElementById('s-imp').nextElementSibling; while (!t.querySelector('tbody')) t = t.nextElementSibling; return [...t.querySelectorAll('tbody tr')].map(r => [...r.cells].slice(1, 6).map(c => c.innerText.trim())).find(r => r[0] === n); }"
         self.assertEqual(p.evaluate(row, "德国"), ["德国", "1,200", "600", "50.0%", "2026-04"])
         self.assertEqual(p.evaluate(row, "荷兰"), ["荷兰", "2,400", "1,920", "80.0%", "2026-05"])
         self.assertEqual(p.locator("#view .rz2003-late").all_inner_texts(), ["2026-04"])
@@ -574,13 +595,13 @@ class TradeHabitsTest(SiteCase):
 
     def test_cost_links_say_what_they_open(self):
         """ryantey2003 · 「中国成本 →」, not 到岸成本, and none for the products the cost library does not have."""
-        p = self.page(); self.unlock(p, "#/p/module")
-        a = p.locator('.rz2003-lt a[data-lib=cost]').first
-        self.assertEqual(a.inner_text(), "中国成本 →"); self.assertIn("到岸成本还没做", a.get_attribute("title")); self.assertNotIn("到岸成本", p.inner_text("#view"))
+        p = self.page(); self.unlock(p, "#/p/module/NLD")
+        a = p.locator('#view a[data-lib=cost]').first
+        self.assertEqual(a.inner_text(), "成本库 · 中国成本 →"); self.assertIn("到岸成本还没做", a.get_attribute("title")); self.assertNotIn("到岸成本", p.inner_text("#view"))
         p.goto(self.srv.url + "#/p/ore"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('锂矿')")
         self.assertEqual(p.locator("#view a[data-lib=cost]").count(), 0)
         p.goto(self.srv.url + "#/p/silicon"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('工业硅')")
-        self.assertEqual(p.locator("#view a[data-lib=cost]").inner_text(), "看成本 →")
+        self.assertEqual(p.locator("#view a[data-lib=cost]").inner_text(), "成本库 · 成本 →")
 
     def test_switch_product_or_country_in_place(self):
         p = self.page(); self.unlock(p, "#/p/module/NLD?m=2026-03")
@@ -603,7 +624,7 @@ class TradeHabitsTest(SiteCase):
         self.assertEqual(row(0)[:3], ["1", "日本", "9,000"]); self.assertEqual(row(0)[5:7], ["10.80", "60.0%"]); self.assertEqual(row(1)[1], "印度")
         self.assertEqual(p.locator('.rz2003-lt a[href="#/p/silicon/RUS"]').count(), 1)              # 俄罗斯联邦 is 俄罗斯
         self.assertEqual(p.locator("#view .rz2003-tl-chart svg").count(), 1)                         # only the national series is drawn
-        ls = ".rz2003-smls details:not([hidden])"
+        ls = ".rz2003-smls details:not([hidden])"; self.assertEqual(p.locator(ls).count(), 0); p.click("[data-lz]")
         self.assertEqual(p.locator(ls).count(), 3); p.fill("[data-smls]", "印度"); self.assertEqual(p.locator(ls).count(), 1)
         p.click(ls + " summary"); p.wait_for_selector(".rz2003-smls details[open] svg")
         with p.expect_download() as dl:
@@ -613,6 +634,7 @@ class TradeHabitsTest(SiteCase):
     def test_map_readout_labels_and_company_destinations(self):
         """ryantey2003 · the map: round class limits, names on the five largest, a readout on hover and on the first tap; a company's destinations with share, bar and map."""
         p = self.page(); self.unlock(p, "#/p/module"); fig = "#view .rz2003-tl-map"
+        self.assertFalse(p.is_visible(fig)); self.assertEqual(p.inner_text("[data-mapbox]"), "展开世界地图"); p.click("[data-mapbox]"); p.wait_for_selector(fig + " .lb text")
         self.assertEqual(sorted(p.evaluate("s => [...document.querySelectorAll(s + ' .lb text')].map(t => t.textContent)", fig)), sorted(["荷兰", "巴西", "巴基斯坦", "沙特阿拉伯", "菲律宾"]))
         limits = p.evaluate("s => [...document.querySelectorAll(s + ' .rz2003-tl-scale span')].slice(0, 5).map(x => x.innerText.trim())", fig)
         self.assertTrue(all(__import__('re').fullmatch(r"[<≥]? ?[125]0*(万|亿)(–[125]0*(万|亿))?", x) for x in limits), limits)
@@ -625,7 +647,7 @@ class TradeHabitsTest(SiteCase):
         self.assertEqual([r[0] for r in rows], ["巴基斯坦", "印度", "沙特阿拉伯"]); self.assertEqual(rows[0][2:4], ["840.0", "53.7%"]); self.assertEqual(rows[2][2:5], ["—", "—", "—"])
         self.assertIn("晶科能源的出口目的地", p.inner_text(fig))
         ctx = self.browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True); self.addCleanup(ctx.close)
-        q = ctx.new_page(); q.goto(self.srv.url + "#/p/module"); q.fill("#pw", PASSWORD); q.click("#goBtn"); q.wait_for_selector(fig + " .lb text", state="attached")
+        q = ctx.new_page(); q.goto(self.srv.url + "#/p/module"); q.fill("#pw", PASSWORD); q.click("#goBtn"); q.wait_for_selector("[data-mapbox]"); q.click("[data-mapbox]"); q.wait_for_selector(fig + " .lb text", state="attached")
         q.locator(fig).scroll_into_view_if_needed(); q.wait_for_timeout(200); b = q.locator(fig + ' [data-r="2"]').bounding_box(); at = (b["x"] + b["width"] * .6, b["y"] + b["height"] * .4)
         q.touchscreen.tap(*at); q.wait_for_timeout(150); self.assertIn("巴西", q.inner_text(fig + " .rz2003-tip")); self.assertEqual(q.evaluate("location.hash"), "#/p/module")   # first tap: the readout
         q.touchscreen.tap(*at); q.wait_for_function("location.hash === '#/p/module/BRA'")                                                                                       # second: the page
@@ -637,17 +659,17 @@ class TradeHabitsTest(SiteCase):
     def test_a_click_on_a_row_does_not_change_the_order(self):
         p = self.page(); self.unlock(p, "#/p/module")
         before = self.dest_names(p)
-        p.locator(".rz2003-lt tbody td.no").first.click(); p.click(".rz2003-lt [data-lt-find]")
+        p.locator(".rz2003-tl-split .rz2003-lt tbody td.no").first.click(); p.click(".rz2003-tl-split .rz2003-lt [data-lt-find]")
         self.assertEqual(self.dest_names(p), before); self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-tl-destsort2')"))
 
     def test_month_control(self):
         """ryantey2003 · the month a page is read at is picked in the page head or on a bar, goes along to the next page and shows in the breadcrumb."""
         p = self.page(); self.unlock(p, "#/p/module")
         tile = ".rz2003-metrics .rz2003-metric"
-        self.assertIn("最新月 2026-05", p.locator(tile).first.inner_text()); self.assertEqual(p.input_value("#monSel"), str(LAST))
+        self.assertIn("最新月出口额 · 2026-05", p.locator(tile).first.inner_text()); self.assertEqual(p.input_value("#monSel"), str(LAST))
         self.assertEqual(p.locator("#monSel option").count(), LAST + 1)          # the partial month cannot be picked
         p.click("[data-ryantey2003=month] button >> nth=0")
-        p.wait_for_function("location.hash === '#/p/module?m=2026-04' && document.querySelector('.rz2003-metric').innerText.includes('所选月 2026-04')")
+        p.wait_for_function("location.hash === '#/p/module?m=2026-04' && document.querySelector('.rz2003-metric').innerText.includes('所选月出口额 · 2026-04')")
         self.assertIn("2026-04", p.inner_text("#crumb")); self.assertEqual(p.locator("#view .mk").count(), 1)
         self.assertIn("截至 2026-04", p.locator(tile).last.inner_text())
         p.click('.rz2003-lt a[href="#/p/module/NLD?m=2026-04"]')                  # the month goes along
@@ -656,10 +678,10 @@ class TradeHabitsTest(SiteCase):
         p.click('#view .rz2003-tl-links a[href="#/c/NLD?m=2026-04"]'); p.wait_for_function("document.querySelector('#view h1').innerText.trim() === '荷兰'")
         self.assertIn("所选月", p.inner_text(".rz2003-tl-grp thead"))
         p.click("[data-ryantey2003=month] .now"); p.wait_for_function("location.hash === '#/c/NLD' && document.querySelector('.rz2003-tl-grp thead').innerText.includes('最新月')")
-        p.goto(self.srv.url + "#/p/module"); p.wait_for_function("document.querySelector('.rz2003-metric').innerText.includes('最新月 2026-05')")
+        p.goto(self.srv.url + "#/p/module"); p.wait_for_function("document.querySelector('.rz2003-metric').innerText.includes('最新月出口额 · 2026-05')")
         box = p.locator("#view .bars g").nth(10).bounding_box()                  # a click on a bar picks its month; the partial one does nothing
         p.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-        p.wait_for_function("m => location.hash === '#/p/module?m=' + m && document.querySelector('.rz2003-metric').innerText.includes('所选月 ' + m)", arg=GM[10])
+        p.wait_for_function("m => location.hash === '#/p/module?m=' + m && document.querySelector('.rz2003-metric').innerText.includes('所选月出口额 · ' + m)", arg=GM[10])
         box = p.locator("#view .bars g").nth(LAST + 1).bounding_box(); p.mouse.click(box["x"] + box["width"] / 2, box["y"]); p.wait_for_timeout(200)
         self.assertEqual(p.evaluate("location.hash"), "#/p/module?m=" + GM[10])
         p.select_option("#monSel", str(LAST)); p.wait_for_function("location.hash === '#/p/module'")
@@ -670,7 +692,7 @@ class TradeHabitsTest(SiteCase):
         names = "[...document.querySelectorAll('.rz2003-tl-cmp tbody tr')].filter(r => !r.hidden).map(r => r.cells[0].innerText + ' ' + r.cells[1].innerText.trim())"
         p = self.page(); self.unlock(p, "#/c")
         got = p.evaluate(names); self.assertEqual(len(got), 30); self.assertEqual(got[0], "1 荷兰")
-        self.assertEqual(p.inner_text(".rz2003-lt-more"), "显示全部 50 个国家和地区")
+        self.assertEqual(p.inner_text(".rz2003-lt-more"), "展开全部 50 个国家和地区")
         p.evaluate("scrollTo(0, 700)"); p.wait_for_timeout(150)
         top = p.evaluate("[document.querySelector('.rz2003-tl-cmp thead th').getBoundingClientRect().top, document.querySelector('.rz2003-subnav').getBoundingClientRect().bottom]")
         self.assertAlmostEqual(top[0], top[1], delta=2)                                        # the header sits right under the 品目 row
@@ -694,7 +716,7 @@ class TradeHabitsTest(SiteCase):
         go = "y => scrollTo({top: y, behavior: 'instant'})"
         p.evaluate(go, 700); p.evaluate("document.querySelector('#view a[href=\"#/p/module/NLD\"]').click()")
         p.wait_for_function("document.querySelector('#view h1').innerText.includes('荷兰')"); self.assertEqual(p.evaluate("scrollY"), 0)       # a new page starts at the top
-        p.go_back(); p.wait_for_function("document.querySelector('#view h1').innerText.includes('组件 · 贸易')"); p.wait_for_timeout(100)
+        p.go_back(); p.wait_for_function("document.querySelector('#view h1').innerText.includes('光伏 · 组件')"); p.wait_for_timeout(100)
         self.assertAlmostEqual(p.evaluate("scrollY"), 700, delta=6)
         p.reload(); p.wait_for_selector("#lock:not([hidden]), #app:not([hidden])"); p.wait_for_selector(".rz2003-metrics"); p.wait_for_timeout(100)
         self.assertAlmostEqual(p.evaluate("scrollY"), 700, delta=6)
@@ -702,6 +724,165 @@ class TradeHabitsTest(SiteCase):
         p.evaluate("[...document.querySelectorAll('.rz2003-tl-cmp th a')].find(a => a.innerText.includes('组件')).click()")
         p.wait_for_function("document.querySelector('.rz2003-tl-cmp thead').innerText.includes('组件 ▼')"); p.wait_for_timeout(100)
         self.assertAlmostEqual(p.evaluate("scrollY"), 300, delta=6)
+
+
+class TradeMapTest(SiteCase):
+    """ryantey2003 · the organisation all three libraries share: 光伏 / 储能 / 电力 / AIDC, every 环节 under them, the same table for each block. The names come
+    from RZMAP in the page itself (it is copied from the knowledge library), so a 环节 added there is expected here too."""
+    TWEAK = staticmethod(rich)
+    HAVE = {"工业硅", "组件", "辅材", "锂矿", "锂盐", "正极", "负极", "隔膜"}       # what the fuller fake library has something for
+
+    def segments(self, p):
+        return p.evaluate("() => { %s return RZMAP; }" % page_source("const RZMAP = [", "/* the one way a line"))
+
+    def test_directory_has_four_parts_and_every_segment(self):
+        p = self.page(); self.unlock(p); m = self.segments(p)
+        self.assertEqual([b["n"] for b in m], ["光伏", "储能", "电力", "AIDC"])
+        self.assertEqual(p.locator("#nav h4").all_inner_texts(), ["产业链", "贸易情报平台"])
+        top = p.evaluate("[...document.querySelectorAll('#nav > a > span, #nav > .rz2003-fold > .row > :first-child > span')].map(x => x.textContent)")
+        self.assertEqual(top, ["贸易库首页", "国家对比", "公司对比", "光伏", "储能", "电力", "AIDC", "GTT", "腾道", "其他"])
+        kids = p.evaluate("[...document.querySelectorAll('#nav .rz2003-fold')].map(f => [...f.querySelectorAll('.kid')].map(a => [a.querySelector('span').textContent, (a.querySelector('small') || {}).textContent || '']))")
+        for b, got in zip(m, kids):
+            self.assertEqual([x[0] for x in got], [s[0] for s in b["segs"]], b["n"])
+        self.assertEqual({n for got in kids[:4] for n, nil in got if nil != "暂无"}, self.HAVE)
+        self.assertEqual([x[0] for x in kids[4]], ["数据说明", "贸易政策", "电池材料（合在一起）"])
+        open_ = "[...document.querySelectorAll('#nav .rz2003-fold')].filter(f => !f.querySelector('.kids').hidden).map(f => f.dataset.fold)"
+        self.assertEqual(p.evaluate(open_), [])
+        p.click('#nav [data-tog="ess"]'); self.assertEqual(p.evaluate(open_), ["ess"])
+        p.click('#nav button.rz2003-caret[data-tog="more"]'); self.assertEqual(p.evaluate(open_), ["more"])          # one at a time
+        for h, fold, name in (("#/p/module", "pv", "组件"), ("#/p/material/负极", "ess", "负极"), ("#/b/aidc/液冷", "aidc", "液冷"), ("#/p/module/NLD", "pv", "组件"), ("#/about", "more", "数据说明")):
+            p.goto(self.srv.url + h); p.wait_for_function("n => { const a = document.querySelector('#nav [aria-current=page] span'); return a && a.textContent === n; }", arg=name)
+            self.assertEqual(p.evaluate(open_), [fold], h)
+        self.assertEqual(p.evaluate("localStorage.getItem('rz2003-tl-nav')"), "more")                                 # the name of the fold, nothing else
+
+    def test_every_segment_opens_a_page_with_links_to_the_other_libraries(self):
+        from urllib.parse import quote
+        p = self.page(); self.unlock(p)
+        for b in self.segments(p):
+            p.goto(self.srv.url + "#/b/" + b["k"]); p.wait_for_function("n => document.querySelector('#view h1').innerText.trim() === n", arg=b["n"])
+            self.assertEqual(p.evaluate(ROWS), [s[0] for s in b["segs"]])
+            hrefs = p.evaluate("[...document.querySelectorAll('[data-ryantey2003=block] tr[data-seg]')].map(r => [...new Set([...r.querySelectorAll('a')].map(a => a.getAttribute('href')))])")
+            for s, hf in zip(b["segs"], hrefs):
+                self.assertEqual(len(hf), 1, s[0])                                          # every cell of a row leads to the one page
+                p.evaluate("h => { location.hash = h; }", hf[0]); p.wait_for_function("t => document.querySelector('#view h1').innerText.trim() === t", arg=b["n"] + " · " + s[0])
+                node = s[3].split("/"); link = "https://ryanzy21.github.io/ryanzzy-research/#/n/" + "/".join([node[0]] + [quote(x) for x in node[1:]])
+                self.assertEqual(p.locator('#view .rz2003-tl-links a[href="%s"]' % link).count(), 1, s[0])
+                self.assertEqual(p.locator("#view .rz2003-tl-links a[data-lib=cost]").evaluate_all("l => l.map(a => a.getAttribute('href'))"), ["https://ryanzy21.github.io/ryanzzy-cost/#/p/" + s[5]] if s[5] else [], s[0])
+                self.assertEqual(p.locator("[data-ryantey2003=empty-seg]").count(), 0 if s[0] in self.HAVE else 1, s[0])
+
+    def test_block_page_table_and_excel(self):
+        p = self.page(); self.unlock(p, "#/b/pv")
+        self.assertEqual(p.locator("[data-ryantey2003=block] thead th").all_inner_texts(), ["环节", "最新月出口", "近 12 个月", "同比", "前三大目的地", "进口"])
+        tot = lambda i: sum(dest_value(iso, i) for iso, _ in DEST)
+        t12, p12 = sum(tot(i) for i in range(LAST - 11, LAST + 1)), sum(tot(i) for i in range(LAST - 23, LAST - 11))
+        td = p.locator(row_of("组件") + " td").all_inner_texts()
+        for t in ("{:,.1f} 万美元".format(tot(LAST) / 1e4), "▲%.1f%%" % (100 * (tot(LAST) / tot(LAST - 1) - 1)), "2026-05 · 24.6 GW"):
+            self.assertIn(t, td[1])
+        self.assertIn("%.2f 亿美元" % (t12 / 1e8), td[2]); self.assertIn("较前 12 个月 ▲%.1f%%" % (100 * (t12 / p12 - 1)), td[2])
+        self.assertEqual(td[3].strip(), "▲%.1f%%" % (100 * (tot(LAST) / tot(LAST - 12) - 1))); self.assertEqual(td[4], "沙特阿拉伯、荷兰、阿联酋"); self.assertEqual(td[5], "—")
+        self.assertIn("暂无", p.inner_text(row_of("设备")))
+        with p.expect_download() as dl:
+            p.locator("#view .rz2003-head [data-xl]").first.click()
+        book = read_xlsx(dl.value.path()); sh = book["光伏"]; may = float((datetime.date(2026, 5, 1) - datetime.date(1899, 12, 30)).days)      # a month is a real date in the file
+        self.assertEqual(sh[0][:6], ["环节", "出口指标", "出口", "出口单位", "出口月份", "出口环比"]); self.assertEqual(len(sh), 11)
+        mod = [r for r in sh if r[0] == "组件"][0]; self.assertEqual(mod[1:5], ["出口额", tot(LAST) / 1e4, "万美元", may]); self.assertAlmostEqual(mod[5], tot(LAST) / tot(LAST - 1) - 1, places=9)
+        si = [r for r in sh if r[0] == "工业硅"][0]; self.assertEqual(si[2:5], [6.0, "万吨", may])
+        self.assertEqual([x for x in [r for r in sh if r[0] == "设备"][0][1:] if x], [])
+        self.assertIn([may, float(tot(LAST))], [r[:2] for r in book["月度出口额"]])
+        p.click(row_of("设备") + " td >> nth=1"); p.wait_for_function("decodeURIComponent(location.hash) === '#/b/pv/设备'")
+        p.goto(self.srv.url + "#/b/ess"); p.wait_for_function("document.querySelector('#view h1').innerText.trim() === '储能'")
+        ore = p.locator(row_of("锂矿") + " td").all_inner_texts(); self.assertEqual(ore[1], "—"); self.assertIn("60.00 万吨", ore[5]); self.assertIn("2026-05 · 锂精矿进口量", ore[5])     # bought, not sold
+
+    def test_block_table_on_a_phone(self):
+        """ryantey2003 · a 环节 is a card on a phone: every number says which column it is, an empty one is left out, nothing to slide"""
+        p = self.page(); p.set_viewport_size({"width": 390, "height": 844}); self.unlock(p, "#/b/pv")
+        tb = p.locator("[data-ryantey2003=block]"); self.assertFalse(tb.locator("thead").is_visible())
+        self.assertLessEqual(tb.evaluate("e => e.scrollWidth - e.clientWidth"), 1); self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), 391)
+        td = p.locator(row_of("组件") + " td")
+        self.assertEqual(td.evaluate_all("x => x.slice(1).filter(e => e.offsetParent).map(e => getComputedStyle(e, '::before').content)"), ['"%s"' % x for x in ("最新月出口", "近 12 个月", "同比", "前三大目的地")])   # no imports in the fixture
+        self.assertEqual(td.nth(1).bounding_box()["y"], td.nth(2).bounding_box()["y"])
+
+    def test_segment_without_data(self):
+        p = self.page(); self.unlock(p, "#/b/ess/储能系统")
+        self.assertEqual(p.locator("#view h1").inner_text().strip(), "储能 · 储能系统"); t = p.inner_text("#view")
+        self.assertIn("这个环节还没有进出口数据。", t); self.assertIn("电芯 · PCS · 温控 → 储能系统 → 储能电站", t); self.assertIn("成本库 · 成本 →", t)
+        self.assertEqual(p.locator("#view svg:not(.rz2003-pin svg)").count(), 0); self.assertIn("储能系统", p.inner_text("#crumb"))
+        p.goto(self.srv.url + "#/p/material/电解液"); p.wait_for_selector("[data-ryantey2003=empty-seg]"); self.assertEqual(p.locator("#view h1").inner_text().strip(), "储能 · 电解液")   # a product of ours, no series yet
+        for h in ("#/b/pv/没有的环节", "#/b/nope"):
+            p.goto(self.srv.url + h); p.wait_for_function("document.querySelector('#view').innerText.includes('没有这一页')")
+
+    def test_one_page_of_battery_materials_seen_four_ways(self):
+        """ryantey2003 · 正极 / 负极 / 电解液 / 隔膜 share the product 「电池材料」: each shows its own series, the plain address shows them all."""
+        titles = "[...document.querySelectorAll('#view .rz2003-tl-mini h3')].map(h => h.textContent)"
+        p = self.page(); self.unlock(p, "#/p/material/正极")
+        self.assertEqual(p.locator("#view h1").inner_text().strip(), "储能 · 正极"); self.assertEqual(p.evaluate(titles), ["磷酸铁锂出口量（总计）", "三元正极材料（NCM）进口量（总计）"])
+        tiles = p.inner_text(".rz2003-metrics"); self.assertIn("1.50 万吨", tiles); self.assertIn("环比 ▲20.0%", tiles); self.assertIn("6,600 吨", tiles); self.assertIn("环比 ▲10.0%", tiles)
+        p.goto(self.srv.url + "#/p/material/负极"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('负极')")
+        tiles = p.inner_text(".rz2003-metrics"); self.assertIn("2026 年一季度", tiles); self.assertIn("9.90 万吨", tiles); self.assertIn("较上季 ▼10.0%", tiles)
+        p.goto(self.srv.url + "#/p/material"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('电池材料')")
+        self.assertEqual(p.locator("#view .rz2003-prods a").all_inner_texts(), ["正极", "负极", "电解液", "隔膜"])
+        p.click("#view [data-lz]"); got = p.evaluate(titles) + p.locator("#view .rz2003-smls summary b").all_inner_texts()
+        self.assertEqual(sorted(got), sorted(["磷酸铁锂出口量（总计）", "三元正极材料（NCM）进口量（总计）", "人造石墨出口量（季度）", "湿法隔膜（乙烯聚合物）出口量"]))
+        for word, label, href in (("负极", "负极进出口", "#/p/material/%E8%B4%9F%E6%9E%81"), ("锂矿", "锂矿进出口", "#/p/ore"), ("储能进出口", "储能进出口总表", "#/b/ess")):
+            p.click("#q"); p.fill("#q", word); p.wait_for_timeout(400)
+            self.assertEqual(p.locator("#rzFind a", has_text=label).first.get_attribute("href"), href)
+
+    def test_addresses_that_moved(self):
+        """ryantey2003 · a bookmark under a block, or with a 环节 name where the code goes, ends on the page itself and leaves nothing behind for the back button."""
+        p = self.page(); self.unlock(p)
+        for old, new, title in (("#/b/pv/组件", "#/p/module", "光伏 · 组件"), ("#/b/pv/组件?m=2026-04", "#/p/module?m=2026-04", "光伏 · 组件"), ("#/p/电芯", "#/p/battery", "储能 · 电芯"),
+                                ("#/p/正极", "#/p/material/正极", "储能 · 正极"), ("#/b", "#/", "光储贸易库")):
+            p.goto(self.srv.url + "#/about"); p.wait_for_selector("#s-pol"); p.goto(self.srv.url + old)
+            p.wait_for_function("([h, t]) => decodeURIComponent(location.hash) === h && document.querySelector('#view h1').innerText.trim() === t", arg=[new, title])
+            p.go_back(); p.wait_for_function("location.hash === '#/about'")
+
+    def test_lines_are_rounded_and_stay_between_their_points(self):
+        """ryantey2003 · the shared curve goes through every point and never bulges past the two figures it joins; thinning keeps the ends, the top and the bottom."""
+        import re
+        p = self.page(); self.unlock(p)
+        pts = [[0, 10], [10, 30], [20, 30], [30, 5], [40, 22], [50, 21]]
+        d, thin = p.evaluate("p => { %s return [rzCurve(p), rzThin([...Array(90)].map((_, i) => [i, i === 40 ? 99 : i === 61 ? -9 : 10 + i %% 5]), 12)]; }" % page_source("function rzCurve(p){", "/* ---------- 四大块"), pts)
+        self.assertTrue(d.startswith("M0,10")); at = 0
+        for seg in re.findall(r"[CL][^CLM]+", d):
+            v = [float(x) for x in re.findall(r"-?[\d.]+", seg)]; a, b = pts[at], pts[at + 1]; at += 1
+            self.assertEqual(v[-2:], b)
+            for y in v[1::2]:
+                self.assertTrue(min(a[1], b[1]) - .11 <= y <= max(a[1], b[1]) + .11, seg)
+        self.assertEqual(at, len(pts) - 1); self.assertIn("C", d)
+        xs = [x for x, _ in thin]; self.assertLessEqual(len(xs), 16); self.assertEqual(xs, sorted(xs)); self.assertTrue({0, 40, 61, 89} <= set(xs))
+        self.assertIn("C", p.locator(row_of("工业硅") + " .rz2003-spark path").get_attribute("d"))
+        p.goto(self.srv.url + "#/p/module"); p.wait_for_selector("#view .bars path")
+        self.assertIn("Q", p.locator("#view .bars path").first.get_attribute("d"))                 # bars with rounded tops
+
+
+def by_the_piece(body):
+    """the fuller library with one more product that customs count by the piece (no usable weight, so no price per kilogram), and China's own imports of it"""
+    d = json.loads(rich(body)); n = len(GM)
+    d["gtt"]["cnx"]["inverter"] = {iso: [[i, 1000000 + 10000 * i, 5000, 0, 0] for i in range(n)] for iso in ("NLD", "_")}
+    d["gtt"]["imp"]["inverter"] = {"CHN": [[i, 200000 + 1000 * i, 900, 0, 0] for i in range(LAST + 1)], "NLD": [[i, 3000000, 9000, 1000000, 5000] for i in range(LAST)]}
+    d["asof"]["gttCn"]["inverter"] = GM[LAST]; d["gtt"]["partial"]["inverter"] = [GM[-1]]
+    [p for p in d["products"] if p["k"] == "inverter"][0]["gtt"] = True
+    d["smm"]["inverter"] = [{"f": "月", "id": "t-" + n_, "k": "bar", "m": "进出口", "n": n_, "u": u, "p": [[m, v] for m, v in zip(GM[LAST - 2:LAST + 1], vs)]} for n_, u, vs in (("逆变器出口量（测试）", "个", (9e7, 1.2e8, 123456789.0)), ("微型逆变器出口量（测试）", "台", (500.0, 600.0, 0.0)))]
+    return json.dumps(d, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+class TradeNoPriceTest(SiteCase):
+    TWEAK = staticmethod(by_the_piece)
+
+    def test_no_empty_price_chart(self):
+        """ryantey2003 · 逆变器: no 「—」 tile and no empty price chart; China's imports (or the country's own declarations) are drawn beside the exports instead."""
+        titles = "[...document.querySelectorAll('#view .rz2003-tl-grid2 h3')].map(h => h.firstChild.textContent)"
+        p = self.page(); self.unlock(p, "#/p/inverter")
+        self.assertEqual(p.locator("#view h1").inner_text().strip(), "光伏 · 逆变器与支架"); self.assertIn("海关口径：逆变器", p.inner_text("#view .rz2003-head"))
+        self.assertEqual(p.evaluate(titles), ["中国出口金额", "中国进口金额"]); t = p.inner_text(".rz2003-metrics")
+        self.assertNotIn("单价", t); self.assertIn("中国进口额 · 2026-05", t); self.assertIn("22.4 万美元", t)       # 200,000 + 24 × 1,000
+        self.assertNotIn("没有数据", p.inner_text("#view"))
+        mini = p.locator("#view .rz2003-tl-mini"); self.assertEqual(mini.locator(".nv b").all_inner_texts(), ["1.23 亿个", "0 台"])
+        self.assertEqual([mini.nth(i).locator(".bars path:not(.past)").count() for i in (0, 1)], [1, 0])                  # the solid bar is the month the figure is of; nothing that month, no solid bar
+        p.goto(self.srv.url + "#/b/pv"); p.wait_for_function("document.querySelector('#view h1').innerText.trim() === '光伏'")
+        td = p.locator(row_of("逆变器与支架") + " td").all_inner_texts(); self.assertIn("124.0 万美元", td[1]); self.assertIn("22.4 万美元", td[5]); self.assertIn("进口额", td[5])
+        p.goto(self.srv.url + "#/p/inverter/NLD"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('荷兰')")
+        self.assertEqual(p.evaluate(titles), ["中国出口到荷兰", "荷兰自己报的进口"]); self.assertNotIn("单价", p.inner_text(".rz2003-metrics"))
 
 
 if __name__ == "__main__":

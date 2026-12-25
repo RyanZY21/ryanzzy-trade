@@ -50,7 +50,8 @@ def main(argv):
                 sys.exit("crypto code changed; update the session-key patch: " + old[:40])
             crypto = crypto.replace(old, new)
     find = between(r, "/* ---------- quick find and trail (shared by the three libraries)", "/* ryantey2003 · what the quick find can jump to in this library")   # RZFIND, the same block in all three libraries
-    parts = {"/*@@CSS@@*/": css, "/*@@CRYPTO@@*/": crypto, "/*@@XL@@*/": xl, "/*@@TI@@*/": ti, "/*@@FIND@@*/": find}
+    rzmap = between(r, "/* ---------- the shared map of the three libraries ---------- */", "/* ---------- end of the shared map ---------- */")   # the 环节 of the three libraries, and rzCurve
+    parts = {"/*@@MAP@@*/": rzmap, "/*@@CSS@@*/": css, "/*@@CRYPTO@@*/": crypto, "/*@@XL@@*/": xl, "/*@@TI@@*/": ti, "/*@@FIND@@*/": find}
     for k, v in parts.items():
         if s.count(k) != 1:
             sys.exit("marker missing or repeated: " + k)
