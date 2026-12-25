@@ -1306,7 +1306,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
 .rz2003-card h3{margin:0;font-size:.98rem;line-height:1.45;font-weight:600}.rz2003-card p{margin:.1rem 0 0;font-size:max(12px,.82rem);line-height:1.5;color:var(--ink-3);-webkit-line-clamp:1}
 .rz2003-card .rz2003-meta{display:flex;align-items:center;gap:.9rem;margin:0;white-space:nowrap}.rz2003-card .rz2003-meta .dt{min-width:5.6em;margin:0;text-align:right;font-family:var(--f-num)}.rz2003-card .rz2003-pv{display:inline-block;margin:.1rem 0 0}.rz2003-card .rz2003-pv .v{font-size:1.02rem}
 .rz2003-navmore{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;gap:.75rem;min-height:clamp(32px,2.25rem,38px);padding:.3rem .7rem;border-radius:5px;cursor:pointer;font-size:clamp(13px,.92rem,15px);color:var(--ink)}.rz2003-navmore em{font:normal 500 clamp(11.5px,.76rem,12.5px)/1 var(--f-serif);color:var(--ink-3);min-width:1.3em}.rz2003-navmore:hover{background:var(--surface-2)}.rz2003-navmore:focus-visible{outline:2px solid var(--accent)}
-@media (max-width:760px){.rz2003-blocks{grid-template-columns:1fr}.rz2003-blk td.nm i{white-space:normal}.rz2003-pt th:nth-child(2),.rz2003-pt td.sp{display:none}.rz2003-card{grid-template-columns:1fr}.rz2003-card .rz2003-meta .dt{text-align:left}}
+@media (max-width:760px){.rz2003-blocks{grid-template-columns:1fr}.rz2003-blk td.nm i{white-space:normal}.rz2003-pt th.txt,.rz2003-pt td.sp{display:none}.rz2003-card{grid-template-columns:1fr}.rz2003-card .rz2003-meta .dt{text-align:left}}
 /* a phone: the four figures stand two by two under the name of their 环节 */
 @media (max-width:760px){.rz2003-tw.rz2003-blk,.rz2003-blk table,.rz2003-blk tbody{display:block;width:100%;min-width:0}.rz2003-blk thead{display:none}.rz2003-blk tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:.35rem 0 .5rem}.rz2003-blk td{border:0;min-width:0}.rz2003-blk td.nm,.rz2003-blk td[colspan]{grid-column:1/-1}.rz2003-blk td[data-l]::before{content:attr(data-l);display:block;padding:.35rem .7rem 0;font-size:12px;color:var(--ink-3)}.rz2003-blk td[data-l] a{padding-top:.1rem;height:auto}.rz2003-blk td[data-l] i:has(.dt){display:block;white-space:normal}.rz2003-blk i .lb{margin-right:.45em}.rz2003-blk td[data-l] > .nil{padding-top:.1rem}}
 </style>
@@ -1609,7 +1609,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
     <a class="rz2003-logo rz2003-bar-logo" href="#/" data-ryantey2003="bar-logo" aria-label="RYANZZY 贸易库 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">贸易库</span></a>
     <a class="rz2003-sign" href="#/" data-lib="trade" data-ryantey2003="sign" aria-label="贸易库 · 首页"><i aria-hidden="true">贸</i><b>贸易库</b></a>
     <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
-    <label class="rz2003-search" id="topSearch" data-ryantey2003="find"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="找产品、国家、公司（按 / ）" autocomplete="off" aria-label="搜索和快速查找"></label>
+    <label class="rz2003-search" id="topSearch" data-ryantey2003="find"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="找产品、国家、公司" title="按 / 直接输入" autocomplete="off" aria-label="搜索和快速查找"></label>
     <button class="rz2003-theme" id="themeBtn" type="button" aria-pressed="false" data-ryantey2003="theme"></button>
   </header>
   <main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
@@ -2506,7 +2506,7 @@ return {
 
 /* ---------- numbers ---------- */
 const nf0 = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 0}), nf1 = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 1, minimumFractionDigits: 1}), nf2 = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 2, minimumFractionDigits: 2});
-const money = v => { v = +v || 0; const a = Math.abs(v); return a >= 1e8 ? nf2.format(v / 1e8) + " 亿美元" : a >= 1e4 ? nf1.format(v / 1e4) + " 万美元" : nf0.format(v) + " 美元"; };
+const money = v => { if (v == null) return "—"; v = +v || 0; const a = Math.abs(v); return a >= 1e8 ? nf2.format(v / 1e8) + " 亿美元" : a >= 1e4 ? nf1.format(v / 1e4) + " 万美元" : nf0.format(v) + " 美元"; };
 const moneyS = v => { v = +v || 0; const a = Math.abs(v); return a >= 1e8 ? nf2.format(v / 1e8) + "亿" : a >= 1e4 ? nf0.format(v / 1e4) + "万" : nf0.format(v); };
 const ton = kg => { const t = (+kg || 0) / 1000; if (!t) return "—"; return Math.abs(t) >= 1e4 ? nf1.format(t / 1e4) + " 万吨" : nf1.format(t) + " 吨"; };
 /* ryantey2003 · one unit per table column (T5): taken from the column's largest value and written once in the header, so 亿 and 万 never sit
@@ -2519,11 +2519,11 @@ function colUnit(vals, kind){
   return {name, h: t => t + "（" + name + "）", f: v => { v = +v || 0; if (!v) return "—"; const x = v / div; return Math.abs(x) < tiny ? (kind === "kg" ? ton(v) : moneyS(v) + "美元").replace(/\s+/g, "") : nf.format(x); }};   // too small for the column's unit: the amount with its own unit, never 「<0.01」
 }
 const pfmt = p => p == null || !isFinite(p) ? "—" : p >= 100 ? nf0.format(p) : p >= 1 ? nf2.format(p) : p.toFixed(3);
-const ch = (a, b) => b ? (a - b) / Math.abs(b) : null;
+const ch = (a, b) => b && a != null ? (a - b) / Math.abs(b) : null;
 const sgn = x => x == null || !isFinite(x) ? '<span>—</span>' : Math.abs(x) < 0.0005 ? '<span class="flat">持平</span>' : '<span class="' + (x >= 0 ? "up" : "down") + '">' + (x >= 0 ? "▲" : "▼") + (x >= 10 ? ">999%" : Math.abs(x * 100).toFixed(1) + "%") + "</span>";   // from next to nothing: 「▲>999%」 (the exact figure is in Excel)
 const pct = x => x == null || !isFinite(x) ? "—" : (x * 100).toFixed(1) + "%";
 const xp = x => x == null || !isFinite(x) ? null : {v: +x.toPrecision(12), f: "pct"};
-const usd8 = v => +(v / 1e8).toFixed(4);
+const usd8 = v => v == null ? null : +(v / 1e8).toFixed(4);
 
 /* ---------- lookups ---------- */
 const prods = () => S.L.products;
@@ -2537,13 +2537,14 @@ const lastG = p => { const m = (S.L.asof.gttCn || {})[p]; return m ? GM().indexO
 let QM = "";
 // the month control of the page being drawn: {ms: months, last: index of the latest full month, cur: index shown}; bars with `pick` set it too
 let MON = null;
-function monthUse(ms, last){ let cur = last; if (QM) { const i = ms.indexOf(QM); if (i >= 0 && i <= last) cur = i; } MON = {ms, last, cur}; return MON; }
+// min: pages made of 12-month sums (countries, companies) start at the first month that has 12 months behind it
+function monthUse(ms, last, min){ min = min || 0; let cur = last; if (QM) { const i = ms.indexOf(QM); if (i >= min && i <= last) cur = i; else if (min) QM = ""; } MON = {ms, last, cur, min}; return MON; }
 const picked = () => !!MON && MON.cur < MON.last;
 const monLab = () => picked() ? "所选月" : "最新月";
-const monthCtl = () => !MON || MON.last < 0 ? "" : '<span class="rz2003-mon" role="group" aria-label="月份" data-ryantey2003="month"><button type="button" data-mon="' + (MON.cur - 1) + '" aria-label="上一个月" title="上一个月"' + (MON.cur > 0 ? "" : " disabled") + '>◀</button><select id="monSel" aria-label="选月份">' +
-  MON.ms.slice(0, MON.last + 1).map((m, i) => '<option value="' + i + '"' + (i === MON.cur ? " selected" : "") + ">" + m + "</option>").reverse().join("") + '</select><button type="button" data-mon="' + (MON.cur + 1) + '" aria-label="下一个月" title="下一个月"' + (picked() ? "" : " disabled") + ">▶</button>" + (picked() ? '<button type="button" class="now" data-mon="' + MON.last + '">回到最新月</button>' : "") + "</span>";
+const monthCtl = () => !MON || MON.last < 0 ? "" : '<span class="rz2003-mon" role="group" aria-label="月份" data-ryantey2003="month"><button type="button" data-mon="' + (MON.cur - 1) + '" aria-label="上一个月" title="上一个月"' + (MON.cur > MON.min ? "" : " disabled") + '>◀</button><select id="monSel" aria-label="选月份">' +
+  MON.ms.slice(0, MON.last + 1).map((m, i) => '<option value="' + i + '"' + (i === MON.cur ? " selected" : "") + ">" + m + "</option>").slice(MON.min).reverse().join("") + '</select><button type="button" data-mon="' + (MON.cur + 1) + '" aria-label="下一个月" title="下一个月"' + (picked() ? "" : " disabled") + ">▶</button>" + (picked() ? '<button type="button" class="now" data-mon="' + MON.last + '">回到最新月</button>' : "") + "</span>";
 function setMonth(i){
-  if (!MON || i < 0 || i > MON.last || i === MON.cur) return;
+  if (!MON || i < MON.min || i > MON.last || i === MON.cur) return;
   const [path, q] = location.hash.split("?"), u = new URLSearchParams(q || ""); if (i === MON.last) u.delete("m"); else u.set("m", MON.ms[i]);
   const s = u.toString(); location.hash = path + (s ? "?" + s : "");
 }
@@ -2563,10 +2564,11 @@ const imp = (p, iso) => arr(((S.L.gtt.imp || {})[p] || {})[iso]);
 // rows [mi, v, kg, gv, gkg] → month-indexed columns
 function cols(rows, n){ const v = new Array(n).fill(0), kg = new Array(n).fill(0), gv = new Array(n).fill(0), gk = new Array(n).fill(0);
   for (const r of rows) { v[r[0]] += r[1] || 0; kg[r[0]] += r[2] || 0; gv[r[0]] += r[3] || 0; gk[r[0]] += r[4] || 0; } return {v, kg, gv, gk}; }
-const sumW = (a, from, to) => { let s = 0; for (let i = Math.max(0, from); i <= to; i++) s += a[i] || 0; return s; };
+// a window of months; null when the data does not reach back to its start (2023-12 GTT, 2025-01 腾道), so half a window is never compared with a whole one
+const sumW = (a, from, to) => { if (from < 0) return null; let s = 0; for (let i = from; i <= to; i++) s += a[i] || 0; return s; };
 const coName = j => { const e = S.L.td.ex[j]; if (!e) return ""; const c = e.k[0] !== "~" && comp(e.k); return c ? c.zh : e.n; };
 const coLink = j => { const e = S.L.td.ex[j]; return e && e.k[0] !== "~" ? '<a href="#/co/' + encodeURIComponent(e.k) + '">' + esc(coName(j)) + "</a>" : esc(coName(j)); };
-function polOf(test){ return arr(S.L.policy).filter(test); }
+function polOf(test){ return arr(S.L.policy).filter(test).sort((a, b) => String(b.d).localeCompare(String(a.d))); }
 const polInCountry = iso => x => x.c.includes(iso) || (EU.includes(iso) && x.c.includes("EU"));
 /* ryantey2003 · SMM series named "<series> · <country>": the country is the text after the last 「·」 and is compared exactly, so 印度 does
    not pick up 印度尼西亚 and 中国 does not pick up 中国香港 or 中国（复进口）; SMM_ALIAS holds the names SMM writes differently */
@@ -2583,6 +2585,7 @@ function lastRep(iso){
 /* ryantey2003 · quantities in GW / GWh (T2): GTT has only dollars and kilograms; SMM's series of the same Chinese customs data carry GW (组件、电池片) and
    GWh (锂电池). smmQty(k): the national monthly export series; smmQty(k, 国名): the one of a single country; atM: a series' value in a month */
 const smmQty = (k, nm) => arr(S.L.smm[k]).find(s => s.f === "月" && /^GWh?$/.test(s.u || "") && /出口/.test(s.n) && !/进口|储能|累计/.test(s.n) && smmPlace(s) === (nm || "")) || null;
+const smmStor = k => arr(S.L.smm[k]).find(x => x.f === "月" && x.u === "GWh" && /储能.*出口/.test(x.n) && !smmPlace(x)) || null;   // the storage part of the lithium batteries
 const atM = (s, ym) => { const q = s && arr(s.p).find(x => x[0] === ym); return q && isFinite(+q[1]) ? +q[1] : null; };
 // decimals by size: none from 100 up, one from 10 up, two below, two digits for very small values
 const smmNum = v => { v = +v || 0; const a = Math.abs(v); return a >= 100 ? nf0.format(v) : a >= 10 ? nf1.format(v) : a >= 0.01 ? nf2.format(v) : v ? String(+v.toPrecision(2)) : "0"; };
@@ -2611,6 +2614,7 @@ const RZMAP = [
     ["铜箔铝箔", "铜 · 铝", "电芯", "ess:material/集流体", "", ""], ["钠电材料", "层状氧化物 · 聚阴离子", "钠电芯", "ess:material/钠电材料", "", ""],
     ["电芯", "四大主材", "储能系统", "ess:cell", "battery", "battery"], ["储能系统", "电芯 · PCS · 温控", "储能电站", "ess:system", "", "system"],
     ["招标与项目", "招标 · 中标 · EPC", "装机", "ess:tender", "", ""], ["装机与需求", "大储 · 工商储 · 户储", "电芯出货", "ess:demand", "", ""],
+    ["电池回收", "退役电池 · 极片废料", "锂盐 · 正极", "ess:recycle", "", ""],
     ["政策与市场", "补贴 · 电价机制", "投资回报", "ess:market", "", ""]]},
   {k: "power", n: "电力", segs: [
     ["发电与消纳", "装机 · 发电", "电网 · 用户", "power:supply", "", ""], ["现货市场", "日前 · 实时", "出清电价", "power:spot", "", ""],
@@ -2659,6 +2663,42 @@ const VIEWS = {material: {
 const viewOf = (k, sub) => sub ? (VIEWS[k] || {})[sub] || {re: new RegExp(sub), pol: new RegExp(sub)} : null;
 const smmSet = (k, sub) => { const v = viewOf(k, sub); return arr(S.L.smm[k]).filter(s => !v || v.re.test(s.n)); };
 const IMPS = {aux: "光伏玻璃进口量（海关）", lithium: "碳酸锂月度进口量（总计）"};   // China's imports of these are read by one named SMM series
+/* ryantey2003 · the file as this page shows it: a product carries the name of its 环节 (p.o keeps the customs name), and a national SMM series that ends
+   in zeros stops at its last real month (SMM writes 0 for a month it has not filled in) */
+const SCOPE = {wafer: "HS 381800，含半导体硅片", inverter: "HS 850440，全部变流器", battery: "HS 850760，全部锂离子电池，含动力"};
+const scopeOf = p => SCOPE[p.k] ? '<span class="sub">' + esc(SCOPE[p.k]) + "</span>" : "";
+function prepLib(L){
+  arr(L.products).forEach(p => { p.o = p.n; const s = SEG_ALL.filter(x => x.key === p.k); if (s.length === 1 && !s[0].sub) p.n = s[0].n; });
+  Object.values(L.smm || {}).forEach(l => arr(l).forEach(x => { if (smmPlace(x)) return; let n = arr(x.p).length; while (n > 0 && !+x.p[n - 1][1]) n--; if (n) x.p = x.p.slice(0, n); }));
+  return L;
+}
+// the 环节 of a shared page that a series belongs to (六氟磷酸锂 … → 电解液)
+const segOfSeries = (k, s) => SEG_ALL.find(x => x.key === k && (!x.sub || viewOf(k, x.sub).re.test(s.n))) || null;
+// a country as a link, 「未列明」 as plain text
+const cLink = (hash, iso, t) => iso === "_x" ? esc(t) : '<a href="' + hash + iso + '">' + esc(t) + "</a>";
+// what the knowledge library files under a country: its own name, or a region the country is in (the lists are the knowledge library's own)
+const KBGEO = (() => {
+const ALIAS = {中国:"CHN", 台湾:"CHN", 中国台湾:"CHN", 香港:"CHN", 中国香港:"CHN", 澳门:"CHN", 中国澳门:"CHN", 美国:"USA", 印度:"IND",
+  印尼:"IDN", 印度尼西亚:"IDN", 澳洲:"AUS", 澳大利亚:"AUS", 德国:"DEU", 巴西:"BRA", 泰国:"THA", 马来西亚:"MYS", 越南:"VNM",
+  沙特:"SAU", 阿联酋:"ARE", 阿拉伯联合酋长国:"ARE", 孟加拉:"BGD", 英国:"GBR", 日本:"JPN", 韩国:"KOR", 南非:"ZAF", 土耳其:"TUR"};
+const WORLDWIDE = new Set(["全球", "出口", "进口", "海外", "国际"]);
+const SEA = ["IDN","MYS","THA","VNM","PHL","SGP","MMR","KHM","LAO","BRN","TLS"], SAS = ["IND","PAK","BGD","LKA","NPL","BTN","AFG"],
+  EAS = ["CHN","JPN","KOR","PRK","MNG"], CAS = ["KAZ","UZB","TKM","KGZ","TJK"], OCE = ["AUS","NZL","PNG","FJI","SLB","VUT","NCL"],
+  EU = ["AUT","BEL","BGR","HRV","CYP","CZE","DNK","EST","FIN","FRA","DEU","GRC","HUN","IRL","ITA","LVA","LTU","LUX","MLT","NLD","POL","PRT","ROU","SVK","SVN","ESP","SWE"],
+  EUR = [...EU, "GBR","NOR","CHE","ISL","UKR","SRB","BIH","MKD","ALB","MNE","MDA","BLR","XKX"],
+  ME = ["SAU","ARE","QAT","KWT","BHR","OMN","YEM","IRQ","IRN","JOR","ISR","PSE","LBN","SYR","TUR"], NAF = ["EGY","LBY","TUN","DZA","MAR","ESH","SDN"],
+  EAF = ["KEN","ETH","TZA","UGA","RWA","BDI","SOM","DJI","ERI","SSD","MDG","MOZ","MWI","ZMB","ZWE"], SAF = ["ZAF","NAM","BWA","LSO","SWZ"],
+  WAF = ["NGA","GHA","CIV","SEN","MLI","BFA","NER","GIN","SLE","LBR","TGO","BEN","MRT","GMB","GNB"], MAF = ["COD","COG","CMR","CAF","TCD","GAB","GNQ","AGO"],
+  SSA = [...EAF, ...SAF, ...WAF, ...MAF], AFR = [...NAF, ...SSA],
+  LATAM = ["MEX","GTM","BLZ","HND","SLV","NIC","CRI","PAN","CUB","DOM","HTI","PRI","JAM","TTO","BHS","COL","VEN","ECU","PER","BOL","CHL","ARG","URY","PRY","BRA","GUY","SUR"],
+  NAM = ["USA","CAN","GRL"];
+const REGIONS = {东南亚:SEA, 南亚:SAS, 东亚:EAS, 中亚:CAS, 大洋洲:OCE, 亚太:[...EAS, ...SEA, ...SAS, ...OCE], 亚洲:[...EAS, ...SEA, ...SAS, ...CAS, ...ME],
+  欧洲:EUR, 欧盟:EU, 中东:ME, 北部非洲:NAF, 北非:NAF, 东部非洲:EAF, 东非:EAF, 南部非洲:SAF, 西非:WAF, 中部非洲:MAF, 撒哈拉以南非洲:SSA, 非洲:AFR,
+  中东北非:[...ME, ...NAF], 中东非:[...ME, ...AFR], 中东与非洲:[...ME, ...AFR], 拉美:LATAM, 拉丁美洲:LATAM, 北美:NAM, 美洲:[...NAM, ...LATAM]};
+
+return {ALIAS, REGIONS}; })();
+const kbHas = iso => !Array.isArray(S.L.kb) || S.L.kb.some(l => l === cname(iso) || KBGEO.ALIAS[l] === iso || arr(KBGEO.REGIONS[l]).includes(iso));
+const kbCountry = iso => kbHas(iso) ? extLink("research", "#/g/" + iso, "知识库 · " + cname(iso) + "的资料 →", "lib") : "";
 // links to the same 环节 in the other two libraries
 const kbHash = s => "#/n/" + s.at.split("/").map((x, i) => i ? encodeURIComponent(x) : x).join("/");
 const segLinks = s => extLink("research", kbHash(s), segHas(s) ? "知识库 · 价格和产能产量 →" : "知识库 · " + s.n + " →", "lib") + (s.cost ? extLink("cost", "#/p/" + s.cost, "成本库 · 成本 →", "lib") : "");
@@ -2835,6 +2875,9 @@ document.addEventListener("click", ev => {
    Every row is in the page (hidden past the limit), so the Excel button above the table and the browser's own find see all of them.
    The sort a person picks is kept in localStorage under `store`; ltInit() applies it after the page is in place. */
 function ltTable(o){
+  // on a phone the column the table opens sorted by stands right after the name
+  const at = matchMedia("(max-width:760px)").matches ? o.cols.findIndex(c => c.k === ltStored(o)) : -1;
+  if (at > 1) { const mv = l => { const a = l.slice(); a.splice(1, 0, a.splice(at, 1)[0]); return a; }; o = {...o, cols: mv(o.cols), rows: o.rows.map(x => ({...x, td: mv(x.td)}))}; }
   const cols = o.cols, n = o.rows.length, limit = o.limit && n > o.limit ? o.limit : 0;
   const th = '<th class="no">#</th>' + cols.map(c => "<th" + (c.cls ? ' class="' + c.cls + '"' : "") + (c.sort ? ' data-lt-col="' + c.k + '"' : "") + ">" + (c.sort ? '<button type="button" data-lt-sort="' + c.k + '" title="按这一列排序，再点一次倒过来">' + esc(c.h) + "</button>" : esc(c.h)) + "</th>").join("");
   const body = o.rows.map((r, i) => '<tr data-i="' + i + '" data-n="' + esc(String(r.n || "").toLowerCase()) + '"' + (r.g ? ' data-g="' + esc(r.g) + '"' : "") +
@@ -2846,6 +2889,7 @@ function ltTable(o){
     (bar ? '<div class="rz2003-lt-bar">' + bar + "</div>" : "") + '<div class="rz2003-tw"' + (o.attrs || "") + "><table><thead><tr>" + th + "</tr></thead><tbody>" + body + "</tbody></table></div>" +
     ltFoot(n, limit, o.unit, o.more) + "</div>";
 }
+function ltStored(o){ let k = o.sort; try { const v = o.store && (localStorage.getItem(o.store) || "").split(":")[0]; if (v && o.cols.some(c => c.k === v && c.sort)) k = v; } catch (e) {} return k; }
 const ltFind = t => '<label class="rz2003-lt-find"><input type="search" data-lt-find placeholder="' + esc(t) + '" aria-label="' + esc(t) + '" autocomplete="off"></label>';
 const ltFoot = (n, limit, unit, more) => '<div class="rz2003-lt-foot">' + (limit ? foldBtn("data-lt-more", "展开全部 " + n + " " + (unit || "行"), "只看前 " + limit + " 个") : "") + (more || "") + '<span class="rz2003-lt-none" hidden>没有找到，换个名字试试。</span></div>';
 let LTMEM = {};   // what is typed, which region and 「显示全部」 of a table whose sort lives in the address, kept while only the address's ?… changes
@@ -2977,7 +3021,7 @@ const feedNote = (e, who) => e.o < e.l ? "，" + who + "的数据到 " + TM()[e.
 function noExporters(iso, k){
   const nm = cname(iso), by = new Map(), n = TM().length; S.L.td.rows.forEach(r => { if (r[3] === "CHN" || r[3] === iso || r[1] < n - 12 || r[1] >= n) return; (by.get(r[3]) || by.set(r[3], new Array(12).fill(0)).get(r[3]))[r[1] - n + 12] += r[5]; });
   const t = new Map([...by].map(([c, y]) => [c, y.sort((a, b) => a - b)[5]]));   // the middle month, so one big shipment does not count as good coverage
-  const best = topOf(t).slice(0, 6).filter(x => x[1] > 0).map(([c]) => '<a href="#/c/' + c + '">' + esc(cname(c)) + "</a>").join("、");
+  const best = topOf(t).filter(x => x[0] !== "_x").slice(0, 6).filter(x => x[1] > 0).map(([c]) => '<a href="#/c/' + c + '">' + esc(cname(c)) + "</a>").join("、");
   const pk = k || "module"; const go = () => [prod(pk) && prod(pk).td ? '<a href="#/x/tendata/' + pk + '">腾道贸易情报平台 →</a>' : "", !k && !light && cnx(pk, iso).length ? '<a href="#/p/' + pk + "/" + iso + '">' + esc(prod(pk).n + " → " + nm) + "</a>" : ""].filter(Boolean).join("　");
   const light = !k && prods().filter(p => p.td && exporters(p.k, r => r[3] === iso).list.length).map(p => '<a href="#/p/' + p.k + "/" + iso + '">' + esc(p.n + " → " + nm) + "</a>").join("、");
   return '<p class="rz2003-note" data-ryantey2003="no-exporters">' + (light ? "腾道里出口到" + esc(nm) + "的记录只有重量，没有金额，按重量看：" + light + "。" : "腾道近 12 个月没有出口到" + esc(nm) + "的" + (k ? esc(prod(k).n) : "") + "企业级数据。") + (best ? "覆盖较全的：" + best + "。" : "") + (go() ? "<br>" + go() : "") + "</p>";
@@ -3024,7 +3068,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
    GTT products are read from China's declarations in dollars (q = SMM's GW / GWh, or tonnes of the main item), the others from one named SMM series. */
 function serStat(se){
   const q = se.p[se.p.length - 1], ym = String(q[0]), st = smmStep(se), a = atM(se, ymAdd(ym, -st)), b = atM(se, ymAdd(ym, -12)), n = arr(se.p).filter(x => x[0] >= ymAdd(ym, -11)).length, was = sumM(se, ymAdd(ym, -23), ymAdd(ym, -12)), n0 = arr(se.p).filter(x => x[0] >= ymAdd(ym, -23) && x[0] <= ymAdd(ym, -12)).length, t12 = n * st === 12 ? sumM(se, ymAdd(ym, -11), ym) : null;
-  return {n: smmTitle(se).replace(/（[^（）]*）|月度/g, ""), v: +q[1], u: se.u || "", ym, day: smmDay(se), per: st === 3 ? "较上季" : "环比", mom: a == null ? null : ch(+q[1], a), yoy: b == null ? null : ch(+q[1], b), t12, c12: t12 != null && n0 * st === 12 ? ch(t12, was) : null, top: [], y: se.p.slice(-13).map(x => +x[1])};
+  return {n: smmTitle(se).replace(/（(?:总计|季度|年度|月度)）|月度/g, ""), v: +q[1], u: se.u || "", ym, day: smmDay(se), per: st === 3 ? "较上季" : "环比", mom: a == null ? null : ch(+q[1], a), yoy: b == null ? null : ch(+q[1], b), t12, c12: t12 != null && n0 * st === 12 ? ch(t12, was) : null, top: [], y: se.p.slice(-13).map(x => +x[1])};
 }
 // the largest countries of an SMM group: 「磷酸铁锂出口 · 美国」 … belong to 「磷酸铁锂出口量（总计）」
 function smmTop(k, sub, se){ const nm = smmTitle(se).replace(/月度/, ""), g = smmGroups(k, sub).filter(g => flowOf({n: g.n}) === flowOf(se) && nm.startsWith(g.n.replace(/(进口|出口)$/, "")))[0]; return g ? g.rows.filter(r => r.m > 0).sort((a, b) => b.m - a.m).slice(0, 3).map(r => r.nm) : []; }
@@ -3038,7 +3082,8 @@ function segStat(s){
   if (STAT.L !== S.L) STAT = {L: S.L, m: new Map()}; if (STAT.m.has(s)) return STAT.m.get(s);
   const p = prod(s.key); let out = {ex: null, im: null};
   if (p && p.gtt) { const x = prodSum(p.k, lastG(p.k));
-    if (x) { const ym = GM()[x.l], qs = smmQty(p.k), qv = atM(qs, ym); out.ex = {n: "出口额", v: x.v, money: 1, u: "美元", ym, day: ym, per: "环比", mom: x.mom, yoy: x.yoy, t12: x.t12, c12: ch(x.t12, x.p12), top: topMonth(x, 3), q: qv == null ? "" : smmNum(qv) + " " + qs.u, y: x.c.v.slice(Math.max(0, x.l - 12), x.l + 1)}; }
+    if (x) { const ym = GM()[x.l], qs = smmQty(p.k), qv = atM(qs, ym); const sc = p.k === "inverter" ? arr(S.L.smm[p.k]).find(z => /^逆变器月度出口额/.test(z.n) && !smmPlace(z)) : p.k === "battery" ? smmStor(p.k) : null, sv = atM(sc, ym);
+      out.ex = {n: "出口额", v: x.v, money: 1, u: "美元", ym, day: ym, per: "环比", mom: x.mom, yoy: x.yoy, t12: x.t12, c12: ch(x.t12, x.p12), top: topMonth(x, 3), q: [qv == null ? "" : smmNum(qv) + " " + qs.u, sv == null ? "" : (p.k === "battery" ? "其中储能 " : "其中逆变器 ") + smmNum(sv) + " " + sc.u].filter(Boolean).join("，"), y: x.c.v.slice(Math.max(0, x.l - 12), x.l + 1)}; }
     out.im = chinaImports(p.k); const se = named(p.k, "", IMPS[p.k]), v = out.im && atM(se, out.im.ym); if (v != null) out.im.q = smmTitle(se).replace(/(月度)?进口量.*$/, "") + " " + qtyU(v, se.u).join(" ");
   } else if (p) { const se = smmLead(p.k, s.sub), v = viewOf(p.k, s.sub), im = named(p.k, s.sub, v ? v.imp : IMPS[p.k]);
     if (se) { const st = serStat(se); st.top = smmTop(p.k, s.sub, se); if (flowOf(se) === "进口") out.im = st; else out.ex = st; }
@@ -3062,7 +3107,8 @@ function blockTable(b, only){   // only: leave out the rows without data (the ho
       (has ? c.map((x, i) => '<td class="txt' + (x ? "" : " no") + '" data-l="' + SEG_COLS[i] + '">' + a(x || '<span class="nil">—</span>') + "</td>").join("") : '<td class="txt" colspan="' + SEG_COLS.length + '">' + a('<span class="nil">暂无</span>') + "</td>") + "</tr>"; }).join("") + "</tbody></table></div>";
 }
 const BLOCK_C = {pv: "var(--pv)", ess: "var(--ess)", power: "var(--pow)", aidc: "var(--aidc)"};
-const blockSrc = '<p class="rz2003-cdsrc">金额：中国海关申报（GTT）；数量和没有 GTT 的环节：SMM 整理的中国海关数据。每个环节各看自己最新的完整月份。</p>';
+const blockSrc = '<p class="rz2003-cdsrc">金额：中国海关申报（GTT）；数量和没有 GTT 的环节：SMM 整理的中国海关数据。每个环节各看自己最新的完整月份，前三大目的地按这个月排。' +
+  "硅片按 HS 381800（含半导体硅片）、逆变器按 HS 850440（全部变流器）、电芯按 HS 850760（全部锂离子电池，含动力）算，比环节名宽。</p>";
 // Excel: every figure with its unit and its month in columns of their own
 function blockRows(b){
   const f = o => { if (!o) return ["", null, "", "", null, null, null, "", null]; const [, u] = figU(o, o.v), [, w] = o.t12 == null ? ["", ""] : figU(o, o.t12), d = x => x === o.u ? 1 : x.startsWith("亿") ? 1e8 : x.startsWith("万") ? 1e4 : 1; return [o.n, +(o.v / d(u)).toPrecision(12), u, o.day, xp(o.mom), xp(o.yoy), o.t12 == null ? null : +(o.t12 / d(w)).toPrecision(12), w, xp(o.c12)]; };
@@ -3100,11 +3146,11 @@ function smmTable(p, g){
   const wt = g.u === "吨" ? 1000 : 0, U = vs => wt ? colUnit(vs.map(v => v * wt), "kg") : {h: t => t + "（" + g.u + "）", f: v => v ? smmNum(v / 1) : "—"}, f = (u, v) => v == null ? "—" : u.f(wt ? v * wt : v);
   const uM = U(g.rows.map(r => r.m || 0)), u12 = U(g.rows.map(r => r.m12)), mxM = Math.max(...g.rows.map(r => r.m || 0)), mx12 = Math.max(...g.rows.map(r => r.m12)), w = (v, mx) => mx > 0 && v > 0 ? Math.max(2, 100 * v / mx).toFixed(1) : 0, cc = flowOf({n: g.n}) === "进口" ? "来源" : "目的地";
   const sheet = {name: "分国别 " + g.n, rows: [["国家", "ISO3", g.ym + "（" + g.u + "）", "环比", "同比", "近12个月（" + g.u + "）", "占所列合计"], ...g.rows.slice().sort((a, b) => b.m12 - a.m12).map(r => [r.nm, r.iso, r.m, xp(ch(r.m, r.pm)), xp(r.ym == null ? null : ch(r.m, r.ym)), r.m12, xp(r.m12 / g.t)])]};
-  return {sheet, html: ltTable({store: "rz2003-tl-ctysort", sort: "m12", limit: 10, unit: "个" + cc, find: "找国家", xl: () => ({title: "贸易库 " + p.n + " " + g.n + "分国别", src: "SMM 中国海关数据", sheets: [sheet]}), chips: [["m", "按 " + monthZh(g.ym)], ["m12", "按近 12 个月"]],
+  return {sheet, html: ltTable({store: "rz2003-tl-ctysort2", sort: "m", limit: 10, unit: "个" + cc, find: "找国家", xl: () => ({title: "贸易库 " + p.n + " " + g.n + "分国别", src: "SMM 中国海关数据", sheets: [sheet]}), chips: [["m", "按 " + monthZh(g.ym)], ["m12", "按近 12 个月"]],
     cols: [{k: "n", h: cc, cls: "txt"}, {k: "m", h: uM.h(g.ym), sort: 1}, {k: "mom", h: "环比", sort: 1}, {k: "yoy", h: "同比", sort: 1}, {k: "m12", h: u12.h("近 12 个月"), sort: 1}, {k: "sh", h: "占所列合计"}, {k: "b", h: ""}],
     rows: g.rows.map(r => { const mom = r.m == null ? null : ch(r.m, r.pm), yoy = r.m == null || r.ym == null ? null : ch(r.m, r.ym);
       return {n: r.nm + " " + r.iso + " " + ((S.L.countries[r.iso] || [])[1] || ""), k: {m: r.m, mom, yoy, m12: r.m12}, td: [r.iso ? '<a href="#/p/' + p.k + "/" + r.iso + '">' + esc(r.nm) + "</a>" : esc(r.nm), esc(f(uM, r.m)), sgn(mom), sgn(yoy), esc(f(u12, r.m12)), pct(r.m12 / g.t),
-        '<td class="bar" style="--c:' + PCOL[p.k] + '"><span data-w-m="' + w(r.m, mxM) + '" data-w-m12="' + w(r.m12, mx12) + '" style="width:' + w(r.m12, mx12) + '%"></span></td>']}; })})};
+        '<td class="bar" style="--c:' + PCOL[p.k] + '"><span data-w-m="' + w(r.m, mxM) + '" data-w-m12="' + w(r.m12, mx12) + '" style="width:' + w(r.m, mxM) + '%"></span></td>']}; })})};
 }
 let SMMLIST = [];
 function smmList(list){
@@ -3185,7 +3231,7 @@ function xlSmm(list){ return list.length ? [{name: "SMM海关指标", rows: xlWi
 const vu = x => String(x).replace(/^(\S+) (\S+)$/, "$1 <small>$2</small>");   // 「1.50 亿美元」 (invented): the figure large, its unit small (x is already escaped)
 const bits = d => d.split("　").map(x => "<i>" + x + "</i>").join("");   // each figure of a tile's last line stays in one piece
 const chg2 = (mom, yoy) => '<span class="d"><i>环比 ' + sgn(mom) + "</i><i>同比 " + sgn(yoy) + "</i></span>";
-const OFTEN_T = [["组件", "#/p/module"], ["电池片", "#/p/cell"], ["锂电池", "#/p/battery"], ["锂盐", "#/p/lithium"], ["印度", "#/c/IND"], ["美国", "#/c/USA"], ["沙特阿拉伯", "#/c/SAU"], ["隆基绿能", "#/co/longi"]];
+const OFTEN_T = [["组件", "#/p/module"], ["电池片", "#/p/cell"], ["电芯", "#/p/battery"], ["锂盐", "#/p/lithium"], ["印度", "#/c/IND"], ["美国", "#/c/USA"], ["沙特阿拉伯", "#/c/SAU"], ["隆基绿能", "#/co/longi"]];
 function home(){
   const L = S.L, tot = {};
   prods().filter(p => p.gtt).forEach(p => { const s = prodSum(p.k); if (s) s.dest.forEach(d => { tot[d.iso] = (tot[d.iso] || 0) + d.m12; }); });
@@ -3199,7 +3245,7 @@ function home(){
     '<div class="rz2003-often"><span>常查：</span>' + OFTEN_T.map(([t, hf]) => '<a href="' + hf + '">' + esc(t) + "</a>").join("") + "</div>" +
     '<div class="rz2003-asof">GTT 中国出口截至 ' + esc(Object.values(L.asof.gttCn || {}).sort().pop() || "") + " · 腾道齐全到 " + esc(tdTo()) + " · SMM 取数 " + esc(L.asof.smm) + "</div>" +
     "</div>" + (phone ? "" : map) + "</section>";
-  h += '<section class="rz2003-kpis" aria-label="贸易概况">' + [[nf1.format(pv / 1e8), "亿美元 · 光伏出口", "近 12 个月", "#/c?ch=pv"], [nf1.format(li / 1e8), "亿美元 · 储能出口", "近 12 个月", "#/c?ch=li"], [nC, "个国家与地区", "国家对比", "#/c"], [nCo, "家公司", "公司对比", "#/co"], [arr(L.policy).length, "条贸易政策", "按类型、国家看", "#/about?to=pol"]]
+  h += '<section class="rz2003-kpis" aria-label="贸易概况">' + [[nf1.format(pv / 1e8), "亿美元 · 光伏出口", "近 12 个月，含全部变流器", "#/c?ch=pv"], [nf1.format(li / 1e8), "亿美元 · 储能出口", "近 12 个月，含动力电池", "#/c?ch=li"], [nC, "个国家与地区", "国家对比", "#/c"], [nCo, "家公司", "公司对比", "#/co"], [arr(L.policy).length, "条贸易政策", "按类型、国家看", "#/about?to=pol"]]
     .map(([v, l, l2, hf]) => '<a class="rz2003-kpi" href="' + hf + '"><b>' + esc(String(v)) + "</b><span>" + esc(l) + "<br>" + esc(l2) + " ↗</span></a>").join("") + "</section>" + RZFIND.trailHtml(8);
   // the four blocks with their 环节 (names without data are greyed), then the two tables with the numbers
   h += '<section class="rz2003-blocks rz2003-tl-blocks" data-ryantey2003="blocks">' + RZMAP.map(b => { const segs = SEG_ALL.filter(s => s.b === b), n = segs.filter(segHas).length;
@@ -3234,7 +3280,7 @@ function productPage(k, iso, sub){
     // sub-items (锂盐 → 碳酸锂 / 氢氧化锂 / 硫酸锂) cost very different money per kilogram: their prices are shown one by one, never blended
     const SUBC = ["var(--s5)", "var(--s6)", "var(--s0)"], sr = arr(p.subs).map((sb, j) => { const c = cols(cnx(sb.k), n), l = s.l;
       return {sb, c, col: SUBC[j] || "var(--s0)", m: c.v[l], m12: sumW(c.v, l - 11, l), p12: sumW(c.v, l - 23, l - 12), kg: c.kg[l], pr: c.gk[l] > 0 ? c.gv[l] / c.gk[l] : null, prs: c.gv.map((v, i) => c.gk[i] > 0 ? v / c.gk[i] : null)}; });
-    const qs = smmQty(k), ym = GM()[s.l], qv = atM(qs, ym), ess = k === "battery" ? arr(S.L.smm[k]).find(x => x.f === "月" && x.u === "GWh" && /储能.*出口/.test(x.n) && !smmPlace(x)) : null, ev = atM(ess, ym);
+    const qs = smmQty(k), ym = GM()[s.l], qv = atM(qs, ym), ess = k === "battery" ? smmStor(k) : null, ev = atM(ess, ym);
     const qTile = qv == null ? [] : [[monLab() + "出口量", esc(smmNum(qv) + " " + qs.u), ev != null ? "其中储能电池 " + esc(smmNum(ev) + " GWh") : "环比 " + sgn(ch(qv, atM(qs, GM()[s.l - 1]))) + "　同比 " + sgn(ch(qv, atM(qs, GM()[s.l - 12])))]];
     const priceTile = sr.length ? [monLab() + "单价（美元/千克）", '<span class="rz2003-tl-multi">' + sr.map(r => "<span>" + esc(r.sb.n) + " <b>" + esc(pfmt(r.pr)) + "</b></span>").join("") + "</span>", "分子项看，不合并"]
       : [monLab() + "单价", esc(pfmt(s.price) + " 美元/千克"), "环比 " + sgn(ch(s.price, s.c.gk[s.l - 1] > 0 ? s.c.gv[s.l - 1] / s.c.gk[s.l - 1] : null)) + (qv != null && perW(s.v, qv, qs.u) ? "　折合 " + perW(s.v, qv, qs.u) : "")];
@@ -3256,7 +3302,7 @@ function productPage(k, iso, sub){
     // destinations: ranked by the anchor month (as the home card) or by 12 months; the choice is remembered; all of them are in the page, 15 shown
     s.dest.forEach(d => { const x = qs && smmQty(k, cname(d.iso)); d.gw = x && x.u === qs.u ? atM(x, ym) : null; }); const hasQ = s.dest.some(d => d.gw != null);
     const destSheet = {name: "目的地", rows: [["国家", "ISO3", "地区", GM()[s.l] + "（美元）", "近12个月（美元）", "占比", "较前12个月", "环比", "同比", ...(hasQ ? [GM()[s.l] + "（" + qs.u + "，SMM）"] : [])], ...s.dest.map(d => [cname(d.iso), d.iso, cregion(d.iso), d.m, d.m12, xp(d.sh), xp(ch(d.m12, d.p12)), xp(ch(d.m, d.pm)), xp(d.ym == null ? null : ch(d.m, d.ym)), ...(hasQ ? [d.gw] : [])])]};
-    const dl = s.dest.filter(d => d.m12 > 0), mxM = Math.max(0, ...dl.map(d => d.m)), mx12 = Math.max(0, ...dl.map(d => d.m12)), uM = colUnit([mxM]), u12 = colUnit([mx12]), wOf = (v, mx) => mx > 0 && v > 0 ? Math.max(2, 100 * v / mx).toFixed(1) : 0;
+    const dl = s.dest.filter(d => d.m12 > 0 || d.m > 0), mxM = Math.max(0, ...dl.map(d => d.m)), mx12 = Math.max(0, ...dl.map(d => d.m12)), uM = colUnit([mxM]), u12 = colUnit([mx12]), wOf = (v, mx) => mx > 0 && v > 0 ? Math.max(2, 100 * v / mx).toFixed(1) : 0;
     h += secAt("dest", "目的地", dl.length, "出口目的地", dl.length + " 个 · 截至 " + esc(GM()[s.l]) + (dl.length > 10 ? " · 先显示前 10 个" : "")) + '<div class="rz2003-tl-splitbox"><div class="rz2003-tl-split">' +
       ltTable({store: "rz2003-tl-destsort2", sort: "m", limit: 10, more: foldBtn("data-mapbox", "展开世界地图", "收起地图"), unit: "个目的地", find: "找国家", xl: () => ({title: "贸易库 " + p.n + " 出口目的地", src: "GTT 中国出口申报", sheets: [destSheet]}), chips: [["m", "按 " + monthZh(GM()[s.l])], ["m12", "按近 12 个月"]],
         cols: [{k: "n", h: "目的地", cls: "txt"}, {k: "m", h: uM.h(GM()[s.l]), sort: 1}, {k: "mom", h: "环比", sort: 1}, {k: "yoy", h: "同比", sort: 1}, ...(hasQ ? [{k: "gw", h: "出口量（" + qs.u + "）", sort: 1}] : []), {k: "m12", h: u12.h("近 12 个月"), sort: 1}, {k: "sh", h: "占比"}, {k: "d12", h: "较前 12 个月", sort: 1}, {k: "b", h: ""}],
@@ -3264,7 +3310,7 @@ function productPage(k, iso, sub){
           return {n: cname(d.iso) + " " + d.iso + " " + ((S.L.countries[d.iso] || [])[1] || "") + " " + cregion(d.iso), g: cregion(d.iso), k: {m: d.m, mom, yoy, gw: d.gw, m12: d.m12, d12},
             td: ['<a href="#/p/' + k + "/" + d.iso + '">' + esc(cname(d.iso)) + "</a>", esc(uM.f(d.m)), sgn(mom), sgn(yoy), ...(hasQ ? [d.gw == null ? "—" : nf2.format(d.gw)] : []), esc(u12.f(d.m12)), pct(d.sh), sgn(d12),
               '<td class="bar" style="--c:' + PCOL[k] + '"><span data-w-m="' + wOf(d.m, mxM) + '" data-w-m12="' + wOf(d.m12, mx12) + '" style="width:' + wOf(d.m, mxM) + '%"></span></td>']}; })});
-    const destMap = {}; s.dest.forEach(d => { destMap[d.iso] = d.m12; });
+    const destMap = {}; s.dest.forEach(d => { destMap[d.iso] = d.m12 || 0; });
     h += worldMap(destMap, iso => "#/p/" + k + "/" + iso, "中国" + p.n + "出口目的地（近 12 个月" + (picked() ? "，截至 " + GM()[s.l] : "") + "）") + "</div></div>";
     sheets.push({name: "中国出口", rows: [["月份", "金额（美元）", "重量（千克）", "单价（美元/千克）"], ...GM().map((m, i) => [m, s.c.v[i] || null, s.c.kg[i] || null, price[i] == null ? null : +price[i].toFixed(4)])], freeze: {r: 1, c: 1}});
     sheets.push(destSheet);
@@ -3302,8 +3348,8 @@ function productPage(k, iso, sub){
   // on the view of one 环节: what names it, and what names none of the others
   const vw = viewOf(k, sub), sib = share.filter(x => x.sub !== sub).map(x => viewOf(k, x.sub).pol), pol = polOf(x => x.p.includes(k)).filter(x => { const tx = x.t + " " + x.s; return !vw || vw.pol.test(tx) || !sib.some(r => r.test(tx)); });
   if (pol.length) h += secAt("pol", "政策", pol.length, "相关贸易政策", "新的在前 · 点开在知识库看") + polCards(pol);
-  const name = seg ? segTitle(seg) : (blk ? blk.n + " · " : "") + p.n, own = seg && seg.n !== p.n && !seg.sub ? "海关口径：" + p.n + " · " : "";
-  const top = head(name, p.hs.length && !sub ? own + "HS " + p.hs.join(" / ") : "", monthCtl() + xlBtn(() => ({title: "贸易库 " + (sub || p.n), src: "GTT 中国出口申报；腾道企业级数据；SMM 海关数据", sheets})));
+  const name = seg ? segTitle(seg) : (blk ? blk.n + " · " : "") + p.n, own = SCOPE[k] && !sub ? "海关口径：" + SCOPE[k] : "";
+  const top = head(name, p.hs.length && !sub ? own || "HS " + p.hs.join(" / ") : "", monthCtl() + xlBtn(() => ({title: "贸易库 " + (sub || p.n), src: "GTT 中国出口申报；腾道企业级数据；SMM 海关数据", sheets})));
   const line = seg ? segLine(seg) : share.length ? '<nav class="rz2003-prods" aria-label="环节"><span>分环节看</span>' + share.map(x => '<a class="rz2003-chip" href="' + segHash(x) + '">' + esc(x.n) + "</a>").join("") + "</nav>" : "";
   return top + line + '<div class="rz2003-tl-sub1">' + asofLine(p) + links + "</div>" + jumpRow(h) + h;
 }
@@ -3330,8 +3376,8 @@ document.addEventListener("keydown", ev => { if (ev.target.id === "swCountry" &&
 function productCountry(p, iso){
   const k = p.k, n = GM().length, labs = GM().map(m => m.slice(2)), nm = cname(iso), sheets = []; if (p.gtt) monthUse(GM(), lastG(k));
   let h = head(p.n + " → " + nm, cregion(iso), swCtl(p, iso) + monthCtl() + xlBtn(() => ({title: "贸易库 " + p.n + " " + nm, src: "GTT；腾道；SMM", sheets}))) + asofLine(p) +
-    '<nav class="rz2003-tl-links" aria-label="其他库">' + extLink("research", "#/g/" + iso, "知识库 · " + nm + "的资料 →", "lib") + (segOf(k) ? extLink("research", kbHash(segOf(k)), "知识库 · " + segOf(k).n + " →", "lib") : "") + costLink(k, iso, "成本库 · 中国成本 →", "lib") +
-    '<a href="#/p/' + k + '">' + esc(p.n) + ' 全部国家</a><a href="#/c/' + iso + '">' + esc(nm) + " 全部产品</a></nav>";
+    '<nav class="rz2003-tl-links" aria-label="其他库">' + kbCountry(iso) + (segOf(k) ? extLink("research", kbHash(segOf(k)), "知识库 · " + segOf(k).n + " →", "lib") : "") + costLink(k, iso, "成本库 · 中国成本 →", "lib") +
+    (SEG_SHARE.has(k) ? SEG_ALL.filter(x => x.key === k).map(x => '<a href="' + segHash(x) + '">' + esc(x.n) + "</a>").join("") : '<a href="#/p/' + k + '">' + esc(p.n) + " 全部国家</a>") + '<a href="#/c/' + iso + '">' + esc(nm) + " 全部产品</a></nav>";
   if (p.gtt) {
     const l = anchorG(k), c = cols(cnx(k, iso), n), tot = cols(cnx(k), n), price = c.gv.map((v, i) => c.gk[i] > 0 ? v / c.gk[i] : null), dim = GM().map((_, i) => i > MON.last);
     const m12 = sumW(c.v, l - 11, l), t12 = sumW(tot.v, l - 11, l), rank = prodSum(k).dest.findIndex(d => d.iso === iso);
@@ -3428,19 +3474,20 @@ function cmpTable(base, ents, Q, unitNote, opt){
   if (Q.ch === "all") Q = {...Q, ch: ""};
   const ch = Q.ch === "pv" ? "pv" : Q.ch === "li" ? "ess" : "", present = new Set();
   ents.forEach(e => Object.keys(e.vals).forEach(k => { if (e.vals[k].m12) present.add(k); }));
-  const cs = cmpColumns(present, ch), val = (e, k) => k[0] === "@" ? chainTotal(e.vals, k.slice(1)) : (e.vals[k] || {}).m12 || 0;
+  const cs = cmpColumns(present, ch), ex = f => ents[0] && ents[0].extra ? f() : "", val = (e, k) => k[0] === "@" ? chainTotal(e.vals, k.slice(1)) : (e.vals[k] || {}).m12 || 0;
   const all = e => ch ? chainTotal(e.vals, ch) : chainTotal(e.vals, "pv") + chainTotal(e.vals, "ess");
   const sk = cs.some(c => c.k === Q.s) ? Q.s : "";
+  if (sk && matchMedia("(max-width:760px)").matches) cs.sort((a, b) => (b.k === sk) - (a.k === sk));   // on a phone the column it is sorted by stands next to the total
   const list = ents.filter(e => all(e) > 0).sort((a, b) => (sk ? val(b, sk) - val(a, sk) : all(b) - all(a)));
   const U = colUnit(list.map(all));   // the item columns add up to the total, so the whole table shares one unit
   const q = (o) => { const u = new URLSearchParams(QM ? {m: QM} : {}); const c2 = "ch" in o ? o.ch : Q.ch, s2 = "s" in o ? o.s : Q.s; if (c2 || opt.store) u.set("ch", c2 || "all"); if (s2 && s2 !== "all") u.set("s", s2); const t = u.toString(); return base + (t ? "?" + t : ""); };
   const chips = '<nav class="rz2003-subnav" aria-label="品目"><span>品目</span>' + [["", "全部"], ["pv", "光伏"], ["li", "储能"]].map(([k, n]) => '<a class="rz2003-chip' + ((Q.ch || "") === k ? " pg" : "") + '" href="' + q({ch: k, s: ""}) + '">' + n + "</a>").join("") +
     '<small>' + esc(unitNote + " · 单位：" + U.name) + "</small></nav>";
-  const th = '<tr><th class="no">#</th><th>名称</th>' + (ents[0] && ents[0].extra ? ents[0].extra.map(x => "<th>" + esc(x[0]) + "</th>").join("") : "") + "<th" + (sk ? "" : ' data-lt-hot aria-sort="descending"') + '><a href="' + q({s: ""}) + '" title="按这一列排序">' + U.h(ch ? chainName(ch) + "合计" : "合计") + (sk ? "" : " ▼") + "</a></th>" +
-    cs.filter(c => !(ch && c.tot)).map(c => '<th class="' + (c.tot ? "tot" : c.sub ? "sb" : "") + '"' + (sk === c.k ? ' data-lt-hot aria-sort="descending"' : "") + '><a title="按这一列排序" href="' + q({s: c.k}) + '" style="--c:' + c.c + '">' + esc(c.n) + (sk === c.k ? " ▼" : "") + "</a></th>").join("") + "</tr>";
+  const th = '<tr><th class="no">#</th><th>名称</th><th' + (sk ? "" : ' data-lt-hot aria-sort="descending"') + '><a href="' + q({s: ""}) + '" title="按这一列排序">' + U.h(ch ? chainName(ch) + "合计" : "合计") + (sk ? "" : " ▼") + "</a></th>" +
+    cs.filter(c => !(ch && c.tot)).map(c => '<th class="' + (c.tot ? "tot" : c.sub ? "sb" : "") + '"' + (sk === c.k ? ' data-lt-hot aria-sort="descending"' : "") + '><a title="按这一列排序" href="' + q({s: c.k}) + '" style="--c:' + c.c + '">' + esc(c.n) + (sk === c.k ? " ▼" : "") + "</a></th>").join("") + ex(() => ents[0].extra.map(x => '<th class="txt">' + esc(x[0]) + "</th>").join("")) + "</tr>";
   const limit = list.length > 36 ? 30 : 0, regs = opt.regs ? [...new Set(list.map(e => e.reg).filter(Boolean))].sort((a, b) => (a === "其他") - (b === "其他")) : [];
-  const body = list.map((e, i) => '<tr data-i="' + i + '" data-n="' + esc((e.find || e.plain).toLowerCase()) + '"' + (e.reg ? ' data-g="' + esc(e.reg) + '"' : "") + '><td class="no">' + (i + 1) + '</td><td class="txt">' + e.name + "</td>" + (e.extra ? e.extra.map(x => "<td>" + x[1] + "</td>").join("") : "") + "<td><b>" + esc(U.f(all(e))) + "</b></td>" +
-    cs.filter(c => !(ch && c.tot)).map(c => { const v = val(e, c.k); return '<td class="' + (c.tot ? "tot" : c.sub ? "sb" : "") + '">' + (v ? esc(U.f(v)) : '<span class="nil">—</span>') + "</td>"; }).join("") + "</tr>").join("");
+  const body = list.map((e, i) => '<tr data-i="' + i + '" data-n="' + esc((e.find || e.plain).toLowerCase()) + '"' + (e.reg ? ' data-g="' + esc(e.reg) + '"' : "") + '><td class="no">' + (i + 1) + '</td><td class="txt">' + e.name + "</td><td><b>" + esc(U.f(all(e))) + "</b></td>" +
+    cs.filter(c => !(ch && c.tot)).map(c => { const v = val(e, c.k); return '<td class="' + (c.tot ? "tot" : c.sub ? "sb" : "") + '">' + (v ? esc(U.f(v)) : '<span class="nil">—</span>') + "</td>"; }).join("") + (e.extra ? e.extra.map(x => '<td class="txt">' + x[1] + "</td>").join("") : "") + "</tr>").join("");
   const xl = {rows: [["名称", ...(ents[0] && ents[0].extra ? ents[0].extra.map(x => x[0]) : []), (ch ? chainName(ch) : "") + "合计（美元）", ...cs.filter(c => !(ch && c.tot)).map(c => c.n + "（美元）")],
     ...list.map(e => [e.plain, ...(e.extra ? e.extra.map(x => x[2] != null ? x[2] : x[1]) : []), all(e), ...cs.filter(c => !(ch && c.tot)).map(c => val(e, c.k) || null)])]};
   const bar = (regs.length > 1 ? '<span>地区</span><div class="rz2003-lt-regs">' + ["", ...regs].map(r => '<button type="button" class="rz2003-chip" data-lt-regc="' + esc(r) + '" aria-pressed="false">' + esc(r || "全部") + "</button>").join("") + "</div>" : "") + (opt.find && list.length > 8 ? ltFind(opt.find) : "");
@@ -3452,15 +3499,15 @@ let QS = {};
 const lastAllG = () => Math.max(...prods().filter(p => p.gtt).map(p => lastG(p.k)));   // several products: the latest month any of them has in full
 const lastAllT = () => Math.max(...prods().filter(p => p.td).map(p => lastT(p.k)));
 function countryIndex(){
-  monthUse(GM(), lastAllG());
+  monthUse(GM(), lastAllG(), 11);
   const ents = Object.keys(S.L.countries).map(iso => ({iso, vals: gttFor(iso)})).map(e => ({...e, name: '<a href="#/c/' + e.iso + '">' + esc(cname(e.iso)) + "</a>", plain: cname(e.iso), reg: cregion(e.iso), find: cname(e.iso) + " " + e.iso + " " + ((S.L.countries[e.iso] || [])[1] || ""), extra: [["地区", esc(cregion(e.iso)), cregion(e.iso)]]}));
   const t = cmpTable("#/c", ents, QS, "中国出口 · GTT · 近 12 个月（各产品截至自己的最新月）", {store: "rz2003-tl-cmp-c", find: "找国家", regs: true, unit: "个国家和地区"});
   return head("国家对比", t.n + " 个国家和地区", monthCtl() + xlBtn(() => ({title: "贸易库 国家对比" + (t.ch ? " " + chainName(t.ch === "li" ? "ess" : "pv") : ""), src: "GTT 中国出口申报，近 12 个月", sheets: [{name: "国家", rows: t.xl.rows, freeze: {r: 1, c: 1}}]}))) +
-    '<p class="rz2003-note">中国出口到各国的光伏、储能产品，按品目分列。点「光伏」「储能」只看一块并展开子项（锂盐分碳酸锂、氢氧化锂、硫酸锂），点列名按该列排序。</p>' + t.html;
+    '<p class="rz2003-note">中国出口到各国的光伏、储能产品，按品目分列。点「光伏」「储能」只看一块并展开子项（锂盐分碳酸锂、氢氧化锂），点列名按该列排序。逆变器与支架含全部变流器，电芯含动力电池，硅片含半导体硅片。</p>' + t.html;
 }
 
 function companyIndex(){
-  monthUse(TM(), lastAllT());
+  monthUse(TM(), lastAllT(), 11);
   const by = new Map();
   S.L.td.rows.forEach(r => { const e = S.L.td.ex[r[4]]; if (e.k[0] === "~") return; (by.get(e.k) || by.set(e.k, []).get(e.k)).push(r); });
   const ents = S.L.companies.filter(c => by.has(c.id)).map(c => { const rows = by.get(c.id), org = new Map(); rows.forEach(r => org.set(r[2], (org.get(r[2]) || 0) + r[5]));
@@ -3473,13 +3520,13 @@ function companyIndex(){
 
 function countryPage(iso){
   if (!S.L.countries[iso]) return notFound();
-  monthUse(GM(), lastAllG());
+  monthUse(GM(), lastAllG(), 11);
   const nm = cname(iso), sheets = [], vals = gttFor(iso), till = picked() ? "，截至 " + GM()[MON.cur] : "";
   // SMM series that name this country (工业硅出口 · 日本, 锂精矿进口 · 澳大利亚 …): the latest month, for products GTT does not cover
   const smmBy = {}; prods().forEach(p => { const ss = smmIn(p.k, nm).filter(s => s.f === "月" && arr(s.p).length && +s.p[s.p.length - 1][1] > 0); if (ss.length) smmBy[p.k] = ss; });
   const pvT = chainTotal(vals, "pv"), liT = chainTotal(vals, "ess");
   let h = head(nm, cregion(iso), monthCtl() + xlBtn(() => ({title: "贸易库 " + nm, src: "GTT；腾道；SMM", sheets}))) + asofLine() +
-    '<nav class="rz2003-tl-links" aria-label="其他库">' + extLink("research", "#/g/" + iso, "知识库 · " + nm + "的资料 →", "lib") + '<a href="#/c">国家对比 →</a></nav>' +
+    '<nav class="rz2003-tl-links" aria-label="其他库">' + kbCountry(iso) + '<a href="#/c">国家对比 →</a></nav>' +
     '<section class="rz2003-metrics">' + [...(pvT ? [["中国出口到" + nm + " · 光伏", money(pvT), "近 12 个月" + till + " · GTT"]] : []), ...(liT ? [["中国出口到" + nm + " · 储能", money(liT), "近 12 个月" + till + " · GTT"]] : []), ["合计", money(pvT + liT), "近 12 个月" + till]]
       .map(([l, v, d]) => '<div class="rz2003-metric"><div class="l">' + esc(l) + '</div><div class="v">' + vu(esc(v)) + '</div><div class="d">' + esc(d) + "</div></div>").join("") + "</section>";
   const mx = Math.max(0, ...prods().map(p => (vals[p.k] || {}).m12 || 0)), gv = Object.values(vals);
@@ -3487,16 +3534,16 @@ function countryPage(iso){
   const rows = groupedRows(vals, (it, v) => {
     if (it.lvl === 0) return lvlTr(it, [lvlCell(it), "", "", esc(u12.f(v.m12)), sgn(ch(v.m12, v.p12)), "", "", "", ""]);
     const k = it.k, pk = it.p.k;
-    if (!it.p.gtt) { const ss = smmBy[pk] || []; return ss.map((s, j) => { const last = (picked() && s.p.find(q => q[0] === MON.ms[MON.cur])) || s.p[s.p.length - 1];
-      return lvlTr(it, [j ? '<span class="rz2003-tl-sub">' + esc(s.n) + "</span>" : lvlCell(it, '<a href="#/p/' + pk + '">' + esc(it.n) + '</a><span class="sub">' + esc(s.n) + "</span>"), esc(last[0]), esc((Math.abs(last[1]) >= 100 ? nf0 : nf2).format(last[1]) + " " + (s.u || "")), "SMM", "", "", "", "", ""]); }).join(""); }
-    return lvlTr(it, [lvlCell(it, '<a href="#/p/' + pk + "/" + iso + '">' + esc(it.n) + "</a>"), esc(GM()[v.l]), esc(uM.f(v.m)), esc(u12.f(v.m12)), sgn(ch(v.m12, v.p12)), pct(v.sh),
+    if (!it.p.gtt) { const at = s => SEG_ALL.indexOf(segOfSeries(pk, s)), ss = (smmBy[pk] || []).slice().sort((a, b) => at(a) - at(b)); return ss.map((s, j) => { const sg = segOfSeries(pk, s), sub = j && segOfSeries(pk, ss[j - 1]) === sg, last = (picked() && s.p.find(q => q[0] === MON.ms[MON.cur])) || s.p[s.p.length - 1];
+      return lvlTr(it, [sub ? '<span class="rz2003-tl-sub">' + esc(s.n) + "</span>" : lvlCell(it, '<a href="' + (sg ? segHash(sg) : "#/p/" + pk) + '">' + esc(sg ? sg.n : it.n) + '</a><span class="sub">' + esc(s.n) + "</span>"), esc(last[0]), esc((Math.abs(last[1]) >= 100 ? nf0 : nf2).format(last[1]) + " " + (s.u || "")), "SMM", "", "", "", "", ""]); }).join(""); }
+    return lvlTr(it, [lvlCell(it, '<a href="#/p/' + pk + "/" + iso + '">' + esc(it.n) + "</a>" + (it.lvl === 1 ? scopeOf(it.p) : "")), esc(GM()[v.l]), esc(uM.f(v.m)), esc(u12.f(v.m12)), sgn(ch(v.m12, v.p12)), pct(v.sh),
       v.imp12 == null ? "—" : esc(uI.f(v.imp12)), v.imp12 ? pct(v.cn12 / v.imp12) : "—", it.lvl === 1 ? costLink(pk, iso) : ""], barCell(v.m12, mx, PCOL[pk]));
   }, {extra: p => !p.gtt && smmBy[p.k]});
   h += '<div class="rz2003-sec"><h2>中国出口到' + esc(nm) + "，按品目</h2><span>光伏、储能两块，各自的子项；金额 GTT 中国海关申报，近 12 个月" + (gv.some(v => v.imp12 && v.to < v.l) ? "；" + esc(nm) + "报的进口到 " + esc(GM()[lastRep(iso)]) : "") + "</span></div>" +
     '<div class="rz2003-tw rz2003-tl-grp"><table><thead><tr>' + ["品目", monLab(), uM.h(monLab() + "金额"), u12.h("近 12 个月"), "较前 12 个月", "占中国该品出口", uI.h(nm + "报的进口"), "中国占比", "", ""].map(x => "<th>" + esc(x) + "</th>").join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
   const xrows = [["块", "品目", "子项", "最新月", "最新月（美元）", "近12个月（美元）", "较前12个月", "占中国该品出口", nm + "报的进口（美元）", "其中来自中国（美元）"]];
-  GROUPS().forEach(g => g.items.filter(p => p.gtt).forEach(p => [[p.k, ""], ...arr(p.subs).map(s => [s.k, s.n])].forEach(([k, sn]) => { const v = vals[k]; if (v && (v.m12 || v.imp12)) xrows.push([g.n, p.n, sn, GM()[v.l], v.m, v.m12, xp(ch(v.m12, v.p12)), xp(v.sh), v.imp12, v.cn12]); })));
-  Object.entries(smmBy).forEach(([k, ss]) => ss.forEach(s => { const last = s.p[s.p.length - 1]; xrows.push([chainName(prod(k).chain), prod(k).n, s.n + "（SMM，" + (s.u || "") + "）", last[0], +last[1], null, null, null, null, null]); }));
+  GROUPS().forEach(g => g.items.filter(p => p.gtt).forEach(p => [[p.k, ""], ...arr(p.subs).map(s => [s.k, s.n])].forEach(([k, sn]) => { const v = vals[k]; if (v && (v.m12 || v.imp12)) xrows.push([g.n, p.n + (SCOPE[p.k] && !sn ? "（" + SCOPE[p.k] + "）" : ""), sn, GM()[v.l], v.m, v.m12, xp(ch(v.m12, v.p12)), xp(v.sh), v.imp12, v.cn12]); })));
+  Object.entries(smmBy).forEach(([k, ss]) => ss.forEach(s => { const last = s.p[s.p.length - 1]; xrows.push([chainName(prod(k).chain), (segOfSeries(k, s) || prod(k)).n, s.n + "（SMM，" + (s.u || "") + "）", last[0], +last[1], null, null, null, null, null]); }));
   sheets.push({name: "按品目", rows: xrows, freeze: {r: 1, c: 2}});
   for (const g of GROUPS()) {
     const series = g.items.filter(p => vals[p.k] && vals[p.k].m12 > 0).map(p => ({n: p.n, c: PCOL[p.k], y: vals[p.k].y}));
@@ -3521,7 +3568,7 @@ function companyPage(id){
     else return head("A 股 " + id, "") + '<div class="rz2003-empty">贸易数据里还没有对上这家公司（海关和提单里没有它的出口记录，或者还没归并）。' + extLink("research", "#/f/c/" + id, "回知识库看财报 →") + '　<a href="#/co">公司对比 →</a></div>'; }
   const c = comp(id); if (!c) return notFound();
   const js = new Set(S.L.td.ex.map((e, j) => e.k === id ? j : -1).filter(j => j >= 0)), rows = S.L.td.rows.filter(r => js.has(r[4])), n = TM().length, sheets = [];
-  if (rows.length) monthUse(TM(), lastAllT());
+  if (rows.length) monthUse(TM(), lastAllT(), 11);
   let h = head(c.zh, c.en + " · " + cname(c.country), monthCtl() + xlBtn(() => ({title: "贸易库 " + c.zh, src: "腾道企业级数据", sheets}))) + asofLine(null, "td") +
     '<nav class="rz2003-tl-links" aria-label="其他库">' + (c.a_code ? extLink("research", "#/f/c/" + c.a_code, "知识库 · 财报 " + c.a_code + " →", "lib") : "") + '<a href="#/co">公司对比 →</a></nav>';
   if (!rows.length) return h + '<div class="rz2003-empty">腾道数据里还没有这家公司的出口记录。</div>';
@@ -3549,7 +3596,7 @@ function companyPage(id){
     ltTable({store: "rz2003-tl-codest", sort: "m12", limit: 15, unit: "行", find: "找国家 / 品目", xl: () => ({title: "贸易库 " + c.zh + " 分目的地", src: "腾道企业级数据", sheets: sheets.filter(x => x.name === "分目的地")}), chips: [["m12", "按近 12 个月"], ["all", "按 2025-01 起"]],
       cols: [{k: "n", h: "目的地", cls: "txt"}, {k: "p", h: "品目"}, {k: "m12", h: uY.h("近 12 个月"), sort: 1}, {k: "sh", h: "占比"}, {k: "all", h: uV.h("2025-01 起"), sort: 1}, {k: "kg", h: uW.h("2025-01 起重量"), sort: 1}, {k: "b", h: ""}],
       rows: byPD.map(([pd, a]) => { const [k, d] = pd.split("|"), pk = k.split("/")[0], v = y12.get(pd) || 0;
-        return {n: cname(d) + " " + d + " " + ((S.L.countries[d] || [])[1] || "") + " " + subName(k) + " " + cregion(d), k: {m12: v, all: a.v, kg: a.kg}, td: ['<a href="#/p/' + pk + "/" + d + '">' + esc(cname(d)) + "</a>", esc(chainName(prod(pk).chain) + " · " + subName(k)), esc(uY.f(v)), v ? pct(v / t12) : "—", esc(uV.f(a.v)), esc(uW.f(a.kg)),
+        return {n: cname(d) + " " + d + " " + ((S.L.countries[d] || [])[1] || "") + " " + subName(k) + " " + cregion(d), k: {m12: v, all: a.v, kg: a.kg}, td: [cLink("#/p/" + pk + "/", d, cname(d)), esc(chainName(prod(pk).chain) + " · " + subName(k)), esc(uY.f(v)), v ? pct(v / t12) : "—", esc(uV.f(a.v)), esc(uW.f(a.kg)),
           '<td class="bar" style="--c:' + PCOL[pk] + '"><span data-w-m12="' + wd(v, mx12) + '" data-w-all="' + wd(a.v, mxA) + '" style="width:' + wd(v, mx12) + '%"></span></td>']}; })}) +
     (t12 > 0 ? worldMap(d12, iso => "#/c/" + iso, c.zh + "的出口目的地（近 12 个月" + (picked() ? "，截至 " + TM()[MON.cur] : "") + "）") : "") + "</div></div>";
   h += '<div class="rz2003-sec"><h2>发货国（工厂所在）</h2></div>' + table(["发货国", uO.h("金额")], byO.map(([o, a]) => tr([esc(cname(o)), esc(uO.f(a.v))])));
@@ -3593,7 +3640,7 @@ function about(){
   const a = S.L.asof;
   return head("数据说明", "") + '<div class="rz2003-tl-about">' +
     "<h3>中国出口（产品页、国家页、首页）</h3><p>来自 GTT（Global Trade Tracker）收录的中国海关出口申报，按 HS 6 位编码、目的地、月份。金额是美元（FOB），重量是千克；单价 = 金额 ÷ 重量，只算价格不可疑的申报（偏离同产品重量加权中位数 8 倍以上的不算）。最新月：" + esc(Object.entries(a.gttCn || {}).map(([k, m]) => prod(k).n + " " + m).join("，")) + "。</p>" +
-    "<p>逆变器用 HS 850440（静止式变流器），范围比光伏逆变器宽；锂电池用 HS 850760（锂离子蓄电池），含动力电池；锂盐是碳酸锂、氢氧化锂、硫酸锂三个编码合计。</p>" +
+    "<p>有三个环节的海关编码比环节名宽：硅片用 HS 381800，含半导体硅片；逆变器用 HS 850440，是全部静止式变流器，含充电器和电源；电芯用 HS 850760，是全部锂离子蓄电池，含动力电池和系统。锂盐出口是碳酸锂、氢氧化锂两个编码；硫酸锂所在的 HS 283329 是「其他硫酸盐」，中国出口的大多不是硫酸锂，所以只算中国进口。</p>" +
     "<h3>各国自己报的进口</h3><p>同一笔贸易，出口国和进口国各报一次。产品 × 国家页的「某国自己报的进口」是该国海关的进口申报（GTT 镜像数据），按 CIF 计价，到货也比出口晚，所以和中国报的出口对不上是正常的。各国上报时间不同，最近一两个月可能不全。</p>" +
     "<h3>企业（腾道）</h3><p>腾道企业级报关 / 提单明细，2025-01 起，截至 " + esc(a.tendata) + "。中国海关统计不带公司名，所以企业数据来自进口国海关和提单（美国、印度、巴基斯坦、越南、巴西等），只覆盖这些国家；同一批货在进口国和出口国各有一条时只算进口国那条，欧盟统计、海上丝路等聚合源和单国数据重复的不算，单价离谱的申报整行不算。最近几个月数据源还没到齐。</p>" +
     "<p>公司名按规则归并到集团（含海外工厂、贸易公司），规则在私有仓库的 <code>tools</code> 文件夹，没把握的写在 <code>trade-lib</code> 文件夹的公司核对表里。货代、物流公司不算出口商。</p>" +
@@ -3609,9 +3656,9 @@ function searchPage(q){
   // words are matched one by one; a whole name ranks before a name that starts with the word, before one that only contains it
   const ws = q.trim().toLowerCase().split(/\s+/).filter(Boolean), one = (fs, w) => Math.max(0, ...fs.map(f => { f = String(f || "").toLowerCase(); return !f ? 0 : f === w ? 3 : f.startsWith(w) ? 2 : f.includes(w) ? 1 : 0; }));
   const pick = (list, fs) => ws.length ? list.map((x, i) => { const s = ws.map(w => one(fs(x), w)); return [x, s.every(Boolean) ? s.reduce((a, b) => a + b, 0) : 0, i]; }).filter(x => x[1]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]) : [];
-  const pf = p => [p.n, p.k, ...arr(p.hs), ...arr(p.subs).map(sb => sb.n)], cf = ([iso, c]) => [c[0], iso, c[1]], size = {}; prods().filter(p => p.gtt).forEach(p => { const s = prodSum(p.k); if (s) s.dest.forEach(d => { size[d.iso] = (size[d.iso] || 0) + d.m12; }); });
+  const pf = p => [p.n, p.o, p.k, ...arr(p.hs), ...arr(p.subs).map(sb => sb.n)], cf = ([iso, c]) => [c[0], iso, c[1]], size = {}; prods().filter(p => p.gtt).forEach(p => { const s = prodSum(p.k); if (s) s.dest.forEach(d => { size[d.iso] = (size[d.iso] || 0) + d.m12; }); });
   const all = Object.entries(S.L.countries).sort((a, b) => (size[b[0]] || 0) - (size[a[0]] || 0));   // equal matches: the larger buyer first
-  const ps = pick([...SEG_ALL.filter(segHas), ...prods().filter(p => !segOf(p.k))], x => x.b ? [x.n, x.key, ...(x.sub ? smmSet(x.key, x.sub).filter(s => !smmPlace(s)).map(s => s.n) : pf(prod(x.key)))] : pf(x)), cs = pick(all, cf).slice(0, 40), cos = pick(S.L.companies, c => [c.zh, c.en, c.id, c.a_code]);
+  const ps = pick([...SEG_ALL.filter(segHas), ...prods().filter(p => !segOf(p.k) && !SEG_SHARE.has(p.k))], x => x.b ? [x.n, x.key, ...(x.sub ? smmSet(x.key, x.sub).filter(s => !smmPlace(s)).map(s => s.n) : pf(prod(x.key)))] : pf(x)), cs = pick(all, cf).slice(0, 40), cos = pick(S.L.companies, c => [c.zh, c.en, c.id, c.a_code]);
   const ex = pick(S.L.td.ex.map((e, j) => [e, j]).filter(([e]) => e.k[0] === "~"), ([e]) => [e.n]).slice(0, 30), pol = pick(arr(S.L.policy), x => [x.t, x.s]);
   // a product and a country together (沙特 电池片): that product × country page
   const pair = []; if (ws.length > 1) for (const p of prods().filter(x => x.gtt)) { const mine = ws.filter(w => one(pf(p), w)), rest = ws.filter(w => !mine.includes(w)); if (!mine.length || !rest.length) continue;
@@ -3805,13 +3852,13 @@ function navHtml(){
   // 3 · the two platforms
   h += "<h4>贸易情报平台</h4>" + link("#/x/gtt", "GTT") + link("#/x/tendata", "腾道");
   // 4 · everything else: pages that several 环节 share, products no 环节 of the map names
-  const rest = prods().filter(p => SEG_SHARE.has(p.k) || !SEG_ALL.some(s => s.key === p.k)).map(p => kid("#/p/" + p.k, p.n + (SEG_SHARE.has(p.k) ? "（合在一起）" : ""))).join("");
+  const rest = prods().filter(p => !SEG_ALL.some(s => s.key === p.k)).map(p => kid("#/p/" + p.k, p.n)).join("");
   return h + fold("more", "其他", '<button type="button" class="rz2003-navmore" data-tog="more">' + no() + "<span>其他</span></button>", kid("#/about", "数据说明") + kid("#/about?to=pol", "贸易政策") + rest);
 }
 /* the folds: one open at a time; the one that holds the page shown opens by itself; on a page outside them the last one opened stays (its name only is kept) */
 const NAV_KEY = "rz2003-tl-nav";
 function openFold(k, on, save){
-  for (const c of $("nav").querySelectorAll(".rz2003-fold")) { const me = c.dataset.fold === k, was = !c.querySelector(".kids").hidden, now = me ? on : on ? false : was; c.querySelector(".kids").hidden = !now; c.querySelectorAll("[data-tog]").forEach(b => b.setAttribute("aria-expanded", String(now))); }
+  for (const c of $("nav").querySelectorAll(".rz2003-fold")) { const me = c.dataset.fold === k, was = !c.querySelector(".kids").hidden, now = me ? on : on ? false : was; c.querySelector(".kids").hidden = !now; c.querySelectorAll("[data-tog]").forEach(b => b.setAttribute("aria-expanded", String(now))); const ca = c.querySelector(".rz2003-caret"); ca.setAttribute("aria-label", (now ? "收起" : "展开") + ca.getAttribute("aria-label").slice(2)); }
   if (save) try { on ? localStorage.setItem(NAV_KEY, k) : localStorage.removeItem(NAV_KEY); } catch (e) {}
 }
 $("nav").addEventListener("click", ev => { const b = ev.target.closest("[data-tog]"); if (b) openFold(b.dataset.tog, b.getAttribute("aria-expanded") !== "true", true); });
@@ -3841,6 +3888,7 @@ function moved(){
   const go = h => { location.replace(h + (query ? "?" + query : "")); return true; };
   if (p[0] === "b") { if (!p[1]) return go("#/"); const s = p[2] && SEG_ALL.find(x => x.b.k === p[1] && x.n === p.slice(2).join("/")); return s && segHas(s) ? go(segHash(s)) : false; }
   if (p[0] === "p" && p[1] && !p[2] && !prod(p[1])) { const s = SEG_ALL.find(x => x.n === p[1]); return s ? go(segHash(s)) : false; }
+  if (p[0] === "p" && !p[2] && SEG_SHARE.has(p[1])) return go(segHash(SEG_ALL.find(x => x.key === p[1])));   // 电池材料 as one page → its first 环节
   return false;
 }
 function route(){
@@ -3863,7 +3911,7 @@ function route(){
   XLS.length = 0; CHART.length = 0; LAZY.length = 0; MON = null; TI.mount = null; TI.active = "";
   let h, crumb = [];
   if (!kind) h = home();
-  else if (kind === "p") { const p = prod(a), bl = blockOf(a), s = segOf(a, sub); h = productPage(a, b, sub); crumb = p ? [...(bl ? [["#/b/" + bl.k, bl.n]] : []), [s ? segHash(s) : "#/p/" + a, s ? s.n : p.n]].concat(b ? [["", cname(b)]] : []) : []; }
+  else if (kind === "p") { const p = prod(a), bl = blockOf(a), s = segOf(a, sub); h = productPage(a, b, sub); crumb = p ? [...(bl ? [["#/b/" + bl.k, bl.n]] : []), ...(s || !SEG_SHARE.has(a) ? [[s ? segHash(s) : "#/p/" + a, s ? s.n : p.n]] : [])].concat(b ? [["", cname(b)]] : []) : []; }
   else if (kind === "b") { h = blockPage(a, b); const bl = RZMAP.find(x => x.k === a); crumb = bl ? [["#/b/" + a, bl.n]].concat(b ? [["", b]] : []) : []; }
   else if (kind === "c") { h = a ? countryPage(a) : countryIndex(); crumb = [["#/c", "国家对比"]].concat(a ? [["", cname(a)]] : []); }
   else if (kind === "co") { h = a ? companyPage(a) : companyIndex(); { const cc = a && (comp(a) || S.L.companies.find(x => x.a_code === a)); crumb = [["#/co", "公司对比"]].concat(cc ? [["", cc.zh]] : []); } }
@@ -3908,7 +3956,7 @@ $("lockBtn").addEventListener("click", () => { RZFIND.forget(); try { localStora
 $("refreshBtn").addEventListener("click", async () => {
   const bt = $("refreshBtn"); bt.disabled = true; bt.textContent = "正在刷新…";
   try { const key = await fetchJson(FILES.key); if (key.kid !== S.kid) { location.reload(); return; }
-    const was = JSON.stringify(S.L.asof), box = await fetchJson(FILES.data); S.L = JSON.parse(await unseal(S.dataKey, box)); S.pages.clear(); for (const k of Object.keys(TI.apps)) delete TI.apps[k]; showSynced(); renderTicker(); findPublish(); route();
+    const was = JSON.stringify(S.L.asof), box = await fetchJson(FILES.data); S.L = prepLib(JSON.parse(await unseal(S.dataKey, box))); S.pages.clear(); for (const k of Object.keys(TI.apps)) delete TI.apps[k]; showSynced(); renderTicker(); findPublish(); route();
     const same = was === JSON.stringify(S.L.asof); bt.textContent = same ? "已是最新" : "已刷新";
     showSynced(same ? "已经是最新的：GTT 到 " + gttTo() + "，下次" + gttNext() + "更新；SMM 海关数据每个工作日 " + rzSmmAt() + " 后更新。" : "已更新：GTT 到 " + gttTo() + "，腾道齐全到 " + tdTo() + "，SMM " + smmAt() + " 取数。"); setTimeout(() => showSynced(), 9000); }
   catch (e) { bt.textContent = "刷新失败"; }
@@ -3934,7 +3982,7 @@ function renderTicker(){
   requestAnimationFrame(() => { const w = trk.firstElementChild.getBoundingClientRect().width; trk.style.setProperty("--tick-dur", Math.max(30, Math.round(w / 45)) + "s"); });
 }
 async function enter(data){
-  S.L = data; S.geo = await loadMap();
+  S.L = prepLib(data); S.geo = await loadMap();
   $("libs").innerHTML = libsHtml(); $("nav").innerHTML = navHtml(); try { const k = localStorage.getItem(NAV_KEY); if (k) openFold(k, true); } catch (e) {} showSynced(); renderTicker();
   const w = S.who && S.who.s !== "owner" ? S.who : null;
   $("who").hidden = !w; if (w) $("who").innerHTML = "访客 <b>" + esc(w.n || "未署名") + "</b>" + (w.x ? "<br>密码有效至 " + esc(w.x) : "");

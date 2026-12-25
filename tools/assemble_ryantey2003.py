@@ -51,7 +51,8 @@ def main(argv):
             crypto = crypto.replace(old, new)
     find = between(r, "/* ---------- quick find and trail (shared by the three libraries)", "/* ryantey2003 · what the quick find can jump to in this library")   # RZFIND, the same block in all three libraries
     rzmap = between(r, "/* ---------- the shared map of the three libraries ---------- */", "/* ---------- end of the shared map ---------- */")   # the 环节 of the three libraries, and rzCurve
-    parts = {"/*@@MAP@@*/": rzmap, "/*@@CSS@@*/": css, "/*@@CRYPTO@@*/": crypto, "/*@@XL@@*/": xl, "/*@@TI@@*/": ti, "/*@@FIND@@*/": find}
+    geo = between(r, "const ALIAS = {", "/* ryantey2003 · whole pages stored encrypted")   # which countries a region name stands for in the knowledge library
+    parts = {"/*@@MAP@@*/": rzmap, "/*@@GEO@@*/": geo, "/*@@CSS@@*/": css, "/*@@CRYPTO@@*/": crypto, "/*@@XL@@*/": xl, "/*@@TI@@*/": ti, "/*@@FIND@@*/": find}
     for k, v in parts.items():
         if s.count(k) != 1:
             sys.exit("marker missing or repeated: " + k)

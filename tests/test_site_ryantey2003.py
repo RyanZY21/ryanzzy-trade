@@ -29,6 +29,21 @@ PASSWORD = "test-Password-2026"
 b64 = lambda x: base64.b64encode(x).decode()
 
 
+def older(body):
+    """ryantey2003 · the small fixture has six months; a year without records is put in front, so that 「近 12 个月」 has twelve months behind it"""
+    d = json.loads(body)
+    for part in ("gtt", "td"):
+        d[part]["months"] = ["2024-%02d" % (i + 1) for i in range(12)] + d[part]["months"]
+    for flow in ("cnx", "imp"):
+        for by in d["gtt"][flow].values():
+            for rows in by.values():
+                for x in rows:
+                    x[0] += 12
+    for x in d["td"]["rows"]:
+        x[1] += 12
+    return json.dumps(d).encode()
+
+
 def make_data(folder, sub="data", key_sub=None, tweak=None):
     raw, salt, wrap_iv = os.urandom(32), os.urandom(16), os.urandom(12)
     kek = hashlib.pbkdf2_hmac("sha256", PASSWORD.encode(), salt, 600000, 32)
@@ -41,8 +56,8 @@ def make_data(folder, sub="data", key_sub=None, tweak=None):
     for src, dst in (("lib_", "lib_"), ("trade-tendata_", "page_trade-tendata_"), ("trade-gtt_", "page_trade-gtt_")):
         with open(os.path.join(FX, src + RT2003 + ".json"), "rb") as f:
             body = f.read()
-        if tweak and src == "lib_":
-            body = tweak(body)
+        if src == "lib_":
+            body = (tweak or older)(body)
         iv = os.urandom(12)
         with open(os.path.join(folder, sub, dst + RT2003 + ".enc"), "w") as f:
             json.dump({"generator": RT2003 + "-trade-lib", "v": 1, "kid": key["kid"], "iv": b64(iv), "ct": b64(AESGCM(raw).encrypt(iv, gzip.compress(body), None))}, f)
@@ -745,7 +760,7 @@ class TradeMapTest(SiteCase):
         for b, got in zip(m, kids):
             self.assertEqual([x[0] for x in got], [s[0] for s in b["segs"]], b["n"])
         self.assertEqual({n for got in kids[:4] for n, nil in got if nil != "暂无"}, self.HAVE)
-        self.assertEqual([x[0] for x in kids[4]], ["数据说明", "贸易政策", "电池材料（合在一起）"])
+        self.assertEqual([x[0] for x in kids[4]], ["数据说明", "贸易政策"])
         open_ = "[...document.querySelectorAll('#nav .rz2003-fold')].filter(f => !f.querySelector('.kids').hidden).map(f => f.dataset.fold)"
         self.assertEqual(p.evaluate(open_), [])
         p.click('#nav [data-tog="ess"]'); self.assertEqual(p.evaluate(open_), ["ess"])
@@ -812,17 +827,15 @@ class TradeMapTest(SiteCase):
             p.goto(self.srv.url + h); p.wait_for_function("document.querySelector('#view').innerText.includes('没有这一页')")
 
     def test_one_page_of_battery_materials_seen_four_ways(self):
-        """ryantey2003 · 正极 / 负极 / 电解液 / 隔膜 share the product 「电池材料」: each shows its own series, the plain address shows them all."""
+        """ryantey2003 · 正极 / 负极 / 电解液 / 隔膜 share the product 「电池材料」: each shows its own series, the plain address opens the first."""
         titles = "[...document.querySelectorAll('#view .rz2003-tl-mini h3')].map(h => h.textContent)"
         p = self.page(); self.unlock(p, "#/p/material/正极")
         self.assertEqual(p.locator("#view h1").inner_text().strip(), "储能 · 正极"); self.assertEqual(p.evaluate(titles), ["磷酸铁锂出口量（总计）", "三元正极材料（NCM）进口量（总计）"])
         tiles = p.inner_text(".rz2003-metrics"); self.assertIn("1.50 万吨", tiles); self.assertIn("环比 ▲20.0%", tiles); self.assertIn("6,600 吨", tiles); self.assertIn("环比 ▲10.0%", tiles)
         p.goto(self.srv.url + "#/p/material/负极"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('负极')")
         tiles = p.inner_text(".rz2003-metrics"); self.assertIn("2026 年一季度", tiles); self.assertIn("9.90 万吨", tiles); self.assertIn("较上季 ▼10.0%", tiles)
-        p.goto(self.srv.url + "#/p/material"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('电池材料')")
-        self.assertEqual(p.locator("#view .rz2003-prods a").all_inner_texts(), ["正极", "负极", "电解液", "隔膜"])
-        p.click("#view [data-lz]"); got = p.evaluate(titles) + p.locator("#view .rz2003-smls summary b").all_inner_texts()
-        self.assertEqual(sorted(got), sorted(["磷酸铁锂出口量（总计）", "三元正极材料（NCM）进口量（总计）", "人造石墨出口量（季度）", "湿法隔膜（乙烯聚合物）出口量"]))
+        p.goto(self.srv.url + "#/about"); p.wait_for_selector("#s-pol"); p.goto(self.srv.url + "#/p/material")   # the page that joined the four is gone: its address opens the first
+        p.wait_for_function("decodeURIComponent(location.hash) === '#/p/material/正极' && document.querySelector('#view h1').innerText.includes('正极')")
         for word, label, href in (("负极", "负极进出口", "#/p/material/%E8%B4%9F%E6%9E%81"), ("锂矿", "锂矿进出口", "#/p/ore"), ("储能进出口", "储能进出口总表", "#/b/ess")):
             p.click("#q"); p.fill("#q", word); p.wait_for_timeout(400)
             self.assertEqual(p.locator("#rzFind a", has_text=label).first.get_attribute("href"), href)
@@ -866,6 +879,50 @@ def by_the_piece(body):
     return json.dumps(d, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
+def odd_corners(body):
+    """ryantey2003 · the fuller library (invented) with a company shipment to nowhere named, tagged regions of the knowledge library and policies out of order"""
+    d = json.loads(rich(body))
+    ex = next(j for j, e in enumerate(d["td"]["ex"]) if e["k"] == "jinko")
+    d["td"]["rows"].append(["module", len(TM) - 2, "CHN", "_x", ex, 70000, 20000])
+    d["kb"] = ["印度", "欧洲"]
+    base = {"y": "policy", "s": "", "c": [], "p": ["module"], "r": []}
+    d["policy"] = [{**base, "id": "t-1", "t": "测试甲", "d": "2026-03-01"}, {**base, "id": "t-2", "t": "测试乙", "d": "2026-05-01", "y": "note"}, {**base, "id": "t-3", "t": "测试丙", "d": "2026-04-01"}]
+    return json.dumps(d).encode()
+
+
+class TradeCornersTest(SiteCase):
+    """ryantey2003 · what the review of 2026-12-25 found"""
+    TWEAK = staticmethod(odd_corners)
+
+    def test_half_a_window_is_never_shown_as_twelve_months(self):
+        p = self.page(); self.unlock(p, "#/p/module?m=" + GM[13]); tile = "近 12 个月出口"
+        get = lambda: p.evaluate("t => [...document.querySelectorAll('#view .rz2003-metric')].find(m => m.innerText.includes(t)).innerText", tile)
+        self.assertIn("美元", get()); self.assertIn("较前 12 个月 —", get().replace("\n", " "))          # twelve months are there, the twelve before them are not
+        p.goto(self.srv.url + "#/p/module?m=" + GM[5]); p.wait_for_function("m => document.querySelector('#monSel').selectedOptions[0].text === m", arg=GM[5])
+        self.assertIn("—", get()); self.assertNotIn("美元", get()); self.assertGreater(p.locator("[data-ryantey2003=list] tbody tr").count(), 5)
+        p.goto(self.srv.url + "#/c?m=" + GM[5]); p.wait_for_function("document.querySelector('#view h1').innerText.includes('国家对比')")      # tables of 12-month sums start at the first month that has them
+        self.assertEqual(p.locator("#monSel option").last.inner_text(), GM[11]); self.assertEqual(p.evaluate("document.querySelector('#monSel').selectedOptions[0].text"), GM[LAST])
+        p.goto(self.srv.url + "#/co"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('公司对比')")
+        self.assertEqual(p.locator("#monSel option").last.inner_text(), TM[11])
+
+    def test_links_and_order(self):
+        p = self.page(); self.unlock(p, "#/co/jinko")
+        row = p.locator("#view tr", has_text="未列明"); self.assertGreater(row.count(), 0); self.assertEqual(p.locator('#view a[href*="_x"]').count(), 0)
+        for iso, n in (("IND", 1), ("NLD", 1), ("USA", 0)):                                         # 荷兰 is read under 欧洲, nothing is filed for 美国
+            p.goto(self.srv.url + "#/c/" + iso); p.wait_for_function("t => document.title.includes(t)", arg={"IND": "印度", "NLD": "荷兰", "USA": "美国"}[iso])
+            self.assertEqual(p.locator('#view a[href*="/ryanzzy-research/#/g/"]').count(), n, iso)
+        p.goto(self.srv.url + "#/p/module"); p.wait_for_selector("#s-pol")
+        self.assertEqual(p.locator("#s-pol ~ * .rz2003-card h3, #s-pol + * h3").all_inner_texts()[:3], ["测试丙", "测试甲", "测试乙"])   # policies first, newest on top, then the notes that mention one
+        b = p.locator('#nav button.rz2003-caret[data-tog="ess"]'); self.assertEqual(b.get_attribute("aria-label"), "展开储能"); b.click(); self.assertEqual(b.get_attribute("aria-label"), "收起储能")
+
+    def test_the_sorted_column_is_on_the_screen_of_a_phone(self):
+        ctx = self.browser.new_context(viewport={"width": 390, "height": 844}); self.addCleanup(ctx.close); p = ctx.new_page(); self.unlock(p, "#/co")
+        for h in ("#/co", "#/co/jinko", "#/p/module"):
+            p.goto(self.srv.url + h); p.wait_for_timeout(300)
+            off = p.evaluate("[...document.querySelectorAll('#view .rz2003-lt thead th')].filter(t => t.classList.contains('sk') || t.getAttribute('aria-sort') === 'descending').map(t => [t.innerText, Math.round(t.getBoundingClientRect().right)]).filter(x => x[1] > 390)")
+            self.assertEqual(off, [], h)
+
+
 class TradeNoPriceTest(SiteCase):
     TWEAK = staticmethod(by_the_piece)
 
@@ -873,12 +930,12 @@ class TradeNoPriceTest(SiteCase):
         """ryantey2003 · 逆变器: no 「—」 tile and no empty price chart; China's imports (or the country's own declarations) are drawn beside the exports instead."""
         titles = "[...document.querySelectorAll('#view .rz2003-tl-grid2 h3')].map(h => h.firstChild.textContent)"
         p = self.page(); self.unlock(p, "#/p/inverter")
-        self.assertEqual(p.locator("#view h1").inner_text().strip(), "光伏 · 逆变器与支架"); self.assertIn("海关口径：逆变器", p.inner_text("#view .rz2003-head"))
+        self.assertEqual(p.locator("#view h1").inner_text().strip(), "光伏 · 逆变器与支架"); self.assertIn("海关口径：HS 850440，全部变流器", p.inner_text("#view .rz2003-head"))
         self.assertEqual(p.evaluate(titles), ["中国出口金额", "中国进口金额"]); t = p.inner_text(".rz2003-metrics")
         self.assertNotIn("单价", t); self.assertIn("中国进口额 · 2026-05", t); self.assertIn("22.4 万美元", t)       # 200,000 + 24 × 1,000
         self.assertNotIn("没有数据", p.inner_text("#view"))
-        mini = p.locator("#view .rz2003-tl-mini"); self.assertEqual(mini.locator(".nv b").all_inner_texts(), ["1.23 亿个", "0 台"])
-        self.assertEqual([mini.nth(i).locator(".bars path:not(.past)").count() for i in (0, 1)], [1, 0])                  # the solid bar is the month the figure is of; nothing that month, no solid bar
+        mini = p.locator("#view .rz2003-tl-mini"); self.assertEqual(mini.locator(".nv b").all_inner_texts(), ["1.23 亿个", "600 台"])
+        self.assertEqual([mini.nth(i).locator(".bars path:not(.past)").count() for i in (0, 1)], [1, 1])                  # the solid bar is the month the figure is of; a national series that ends in zeros stops at its last real month
         p.goto(self.srv.url + "#/b/pv"); p.wait_for_function("document.querySelector('#view h1').innerText.trim() === '光伏'")
         td = p.locator(row_of("逆变器与支架") + " td").all_inner_texts(); self.assertIn("124.0 万美元", td[1]); self.assertIn("22.4 万美元", td[5]); self.assertIn("进口额", td[5])
         p.goto(self.srv.url + "#/p/inverter/NLD"); p.wait_for_function("document.querySelector('#view h1').innerText.includes('荷兰')")
