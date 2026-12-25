@@ -171,12 +171,13 @@ a{color:var(--blue)}
 .ct-time input[type=date]{flex:none;font:inherit;font-size:.86rem;padding:.26rem .5rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums;color-scheme:inherit}
 .ct-time .rz2003-chip{flex:none}
 .ct-wrap{container:ct / inline-size;margin-bottom:1.6rem}
-.ct-body{display:grid;grid-template:"tree" "sim" "det" / minmax(0,1fr);gap:1.4rem 0}
-.ct-main{grid-area:tree}.ct-sim{grid-area:sim}#ctDetail{grid-area:det}
+.ct-body{display:grid;grid-template:"tree" "sim" "det" "cht" "tab" / minmax(0,1fr);gap:1.3rem 0}
+.ct-main{grid-area:tree}.ct-sim{grid-area:sim}#ctDetail{grid-area:det}#ctCharts{grid-area:cht}#ctTab{grid-area:tab}
 .ct-tree{position:relative;padding:.2rem 0 .4rem;--cw:15.5rem;--lw:6.6rem}
-/* .side / .one / .tight: ctFit() picks what the items need, not only what the window is wide */
-.ct-body.side{--sw:17.5rem;grid-template:"sim tree" auto "sim det" 1fr / var(--sw) minmax(0,1fr);column-gap:2rem}
-.ct-body.side .ct-sim{align-self:start;padding-right:1.4rem;border-right:1px solid var(--line)}
+/* .side / .one / .tight: ctFit() picks what the items need, not only what the window is wide. Beside each other the sliders and the tree with its
+   formula end on one line (ctFit spreads the shorter side: --rg between the tree's rows, --sg between the sliders); the charts run under both */
+.ct-body.side{--sw:17.5rem;grid-template:"sim tree" 1fr "sim det" auto "cht cht" auto "tab tab" auto / var(--sw) minmax(0,1fr);column-gap:2rem}
+.ct-body.side .ct-main{align-self:start}.ct-body.side .ct-sim{align-self:start;padding-right:1.4rem;border-right:1px solid var(--line)}
 @container ct (max-width:75.99rem){.ct-body.side{--sw:16rem;column-gap:1.5rem}.ct-body.side .ct-tree{--cw:14.8rem}}
 #ctLinks{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
 #ctLinks path{fill:none;stroke:var(--ct-ln);transition:stroke .22s ease}
@@ -187,7 +188,7 @@ a{color:var(--blue)}
 .ct-tree.sim #ctLinks path.fl.go{opacity:.22;animation:ctFlow 1.5s linear infinite}   /* the change travels up the tree */
 @media (prefers-reduced-motion:reduce){.ct-tree.sim #ctLinks path.fl.go{opacity:0}}
 #ctLinks path.new{animation:ctFade .4s ease .1s both}
-.ct-lv{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) var(--cw) minmax(0,1fr);align-items:start;column-gap:.4rem;margin-top:2.7rem}
+.ct-lv{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) var(--cw) minmax(0,1fr);align-items:start;column-gap:.4rem;margin-top:calc(2.7rem + var(--rg,0px))}
 .ct-lv:first-of-type{margin-top:0}
 .ct-sd{display:flex;min-width:0}
 .ct-sd.l{justify-content:flex-end}
@@ -227,25 +228,26 @@ a{color:var(--blue)}
 @keyframes ctIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes ctFade{from{opacity:0}to{opacity:1}}
 @keyframes ctFlow{to{stroke-dashoffset:46}}
-.ct-leg{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem;margin:1rem 0 .4rem;font-size:max(12px,.82rem);color:var(--ink-3)}
+.ct-leg{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem;margin:.9rem 0 0;font-size:max(12px,.82rem);color:var(--ink-3)}
 .ct-leg .rz2003-chg{font-size:inherit}.ct-leg button{padding:0;border:0;background:none;font:inherit;color:var(--blue);cursor:pointer}
-.ct-tab summary{cursor:pointer;font-size:max(12px,.86rem);color:var(--blue);margin-bottom:.5rem}
+.ct-tab summary{display:inline-block;cursor:pointer;font-size:max(12px,.86rem);color:var(--blue)}.ct-tab[open] summary{margin-bottom:.5rem}
 .ct-tab tr.g td{background:var(--bg)}
 /* 联动测算 */
 .ct-sim .hd{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:max(32px,2.3rem);margin:0 0 .3rem}
-.ct-sim h2{margin:0;font:700 1.02rem/1.3 var(--f-body)}
-.ct-sim h3{grid-column:1/-1;margin:.5rem 0 .05rem;font:600 max(12px,.8rem)/1.4 var(--f-body);color:var(--ink-3)}
+.rz2003-cd .ct-sim h3,.rz2003-cd .ct-det h3{margin:0;padding:0;border:0;font:700 1.02rem/1.3 var(--f-body);color:var(--ink)}
+.ct-sim h4{grid-column:1/-1;margin:.5rem 0 .05rem;font:600 max(12px,.8rem)/1.4 var(--f-body);color:var(--ink-3)}
 .ct-res{min-height:max(76px,4.9rem);margin:0 0 .6rem;font-size:max(12px,.86rem);line-height:1.5;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .ct-res .big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5rem}
 .ct-res .big b{font:700 1.5rem/1.25 var(--f-num);color:var(--ink)}
 .ct-res .rz2003-chg{font-size:inherit;font-weight:600}
 .ct-res p{min-height:1.5em;margin:.1rem 0 0}
 .ct-res.np{min-height:max(56px,3.6rem)}.ct-body.side .ct-res{min-height:max(100px,6.4rem)}.ct-body.side .ct-res.np{min-height:max(80px,5.1rem)}   /* room for the change on its own line, so the sliders below never move */
+@container ct (min-width:44rem){.ct-body:not(.side) .ct-res{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.6rem;min-height:max(38px,2.4rem)}.ct-body:not(.side) .ct-res p{margin:0}}   /* sliders under the tree: the result is one line above them */
 .ct-sim .pass{display:flex;align-items:flex-start;gap:.5rem;margin:0 0 .4rem;font-size:max(12px,.84rem);line-height:1.45;color:var(--ink-2);cursor:pointer}
 .ct-sim .pass input{flex:none;width:1rem;height:1rem;margin:.12rem 0 0;accent-color:var(--blue)}
 .ct-sim .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));gap:0 1.6rem}
 @container ct (max-width:36rem){.ct-sim .grid{grid-template-columns:minmax(0,1fr)}}
-.ct-sl{margin:0 0 .28rem;min-width:0}
+.ct-sl{margin:0 0 calc(.28rem + var(--sg,0px));min-width:0}
 .ct-sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-size:max(12px,.82rem);line-height:1.4}
 .ct-sl .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct-sl .v{flex:none;font-size:max(12px,.76rem);color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -270,9 +272,16 @@ a{color:var(--blue)}
 .ct-body.one .ct-nd.stage{order:99;margin-top:.55rem}
 .ct-body.one .ct-nd.stage.has::after{left:auto;right:.6rem;bottom:.35rem;transform:none}
 .ct-body.one .ct-lv[data-sub]::before{content:attr(data-sub);order:-1;margin:.2rem 0 .1rem 2rem;font-size:max(12px,.8rem);font-weight:600;color:var(--ink-3)}.ct-body.one .ct-lv[data-sub] .ct-nd.leaf{margin-left:2rem}
-.ct-f{display:flex;flex-direction:column;gap:.2rem;margin:.2rem 0 1rem;font-size:.92rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.ct-charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:1rem}
+.ct-det{padding:.75rem 1rem .8rem;border-radius:8px;background:var(--bg)}
+.rz2003-cd .ct-det .hd{gap:.1rem 1rem;margin:0 0 .3rem}.rz2003-cd .ct-sim .hd{margin:0 0 .3rem}.ct-det .hd span{font-size:max(12px,.84rem);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ct-f{display:flex;flex-direction:column;gap:.15rem;margin:0;font-size:.9rem;line-height:1.65;color:var(--ink-2);font-variant-numeric:tabular-nums}
+/* as many columns as charts, so a row is always full: one wide chart, two, three; four are 2 × 2 or one row */
+.ct-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}.ct-charts:empty{display:none}
+@container ct (min-width:56rem){.ct-charts.n3,.ct-charts.n5,.ct-charts.n6{grid-template-columns:repeat(3,minmax(0,1fr))}.ct-charts.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container ct (min-width:78rem){.ct-charts.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ct-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem 1rem;margin:0 0 .5rem}.rz2003-cd .ct-hd h3{margin:0;padding:0;border:0;font:700 1.05rem/1.3 var(--f-body)}.rz2003-cd .ct-hd h3 small{margin-left:.5rem;font-weight:400;font-size:max(12px,.86rem);color:var(--ink-3)}
 .ct-ch{position:relative}
+.ct-ch.wide .ct-cur{top:7.4%;bottom:12.4%}
 .ct-cur{position:absolute;top:7.8%;bottom:14.4%;width:1px;background:var(--ink-2);pointer-events:none;transition:left .2s linear}
 .ct-tip .f{margin-top:.25rem;padding-top:.25rem;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:12px;opacity:.9}
 /* ryantey2003 · 电力市场: province board, comparison table, rule documents, province pages */
@@ -830,6 +839,11 @@ body.rz2003-ai-open .rz2003-totop,body.rz2003-zoomed .rz2003-totop{display:none}
 .rz2003-more[open] summary::before{content:"▾"}
 .rz2003-more summary:hover{background:var(--hover)}
 .rz2003-scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem 1.2rem;margin-top:1.1rem}
+/* the few leading charts of a 段 fill their row: two halves, three thirds, four in one row or 2 × 2 (never 3 + 1), five and six three to a row */
+.rz2003-scs:is(.n2,.n3){grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.rz2003-scs.n4{grid-template-columns:repeat(auto-fit,minmax(min(100%,clamp(19rem,(79.6rem - 100%) * 999,(100% - 1.2rem) / 2)),1fr))}
+.rz2003-scs:is(.n5,.n6){grid-template-columns:repeat(auto-fit,minmax(min(100%,max(19rem,(100% - 2.4rem) / 3)),1fr))}
+.rz2003-scs + .rz2003-pt,.rz2003-scs + .rz2003-xbar{margin-top:1.1rem}.rz2003-pmore + .rz2003-pmore{margin-left:.5rem}.rz2003-cd .rz2003-sgh + .rz2003-sgh{border-top:0;padding-top:0;margin-top:.7rem}
 .rz2003-sc{position:relative;margin:0;padding:.9rem 1rem .4rem;border:1px solid var(--grid);border-radius:12px;cursor:zoom-in;transition:border-color .15s,box-shadow .15s}
 [data-zoom]{cursor:zoom-in}
 [data-zoom]:hover,[data-zoom]:focus-visible{border-color:var(--c,var(--blue));box-shadow:0 2px 10px rgba(29,33,39,.07);outline:none}
@@ -1036,16 +1050,19 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 .rz2003-fx .rates button{min-height:30px;min-width:2.6rem;padding:0 .5rem;border:0;border-left:1px solid var(--line);background:var(--surface);font:600 .78rem/1 var(--f-num);color:var(--ink-2);cursor:pointer}
 .rz2003-fx .rates button:first-child{border-left:0}
 .rz2003-fx .rates button[aria-pressed="true"]{background:var(--c);color:var(--on-c)}
+.rz2003-fxsegs{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .8rem}.rz2003-fxsegs button{padding:.38rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:600 max(12px,.9rem)/1.4 var(--f-body);color:var(--ink-2);cursor:pointer}
+.rz2003-fxsegs button[aria-selected="true"]{background:var(--c);border-color:var(--c);color:var(--on-c)}.rz2003-fxsegs button:not([aria-selected="true"]):hover{border-color:var(--c);color:var(--c)}
+#fxSeg .rz2003-fx{margin:0}.rz2003-fx .fx-to{margin-left:auto;font-size:max(12px,.84rem);font-weight:600;color:var(--c);text-decoration:none;white-space:nowrap}.rz2003-fx .fx-to:hover{text-decoration:underline}
 .rz2003-fx .fx-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0 0}
 .rz2003-fx .fx-tabs button{padding:.3rem .8rem;border:1px solid var(--line);border-radius:5px;background:var(--surface);font-size:.82rem;font-weight:600;color:var(--ink-2);cursor:pointer}
 .rz2003-fx .fx-tabs button[aria-selected="true"]{background:var(--rc);border-color:var(--rc);color:var(--on-c)}
 .rz2003-fx .fx-scroll{overflow-x:auto;margin:.7rem -.3rem 0;padding:0 .3rem .4rem}
-.rz2003-fx .fx-lane{--rc:var(--c);min-width:calc(var(--n) * 118px);max-width:calc(var(--n) * 200px);padding:.7rem .6rem .8rem;border-radius:10px;background:color-mix(in srgb,var(--rc) 5%,var(--surface));color:var(--rc)}
+.rz2003-fx .fx-lane{--rc:var(--c);min-width:calc(var(--n) * 118px);padding:.7rem max(.6rem,(100% - var(--n) * 230px) / 2) .8rem;border-radius:10px;background:color-mix(in srgb,var(--rc) 5%,var(--surface));color:var(--rc)}
 .rz2003-fx .fx-lane[hidden]{display:none}
 .rz2003-fx .fx-scroll.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 3rem),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 3rem),transparent)}
 .rz2003-fx .fx-scroll.more.end{-webkit-mask-image:none;mask-image:none}
-.rz2003-fx .fx-hint{display:none;font-size:.74rem;color:var(--ink-3)}
-.rz2003-fx.has-more .fx-hint{display:inline}
+.rz2003-fx .fx-ctl .fx-hint{display:none}
+.rz2003-fx.has-more .fx-ctl .fx-hint{display:inline}
 .rz2003-fx .cap{margin:0 0 .3rem .4rem;font:700 .72rem/1.4 var(--f-body);letter-spacing:.1em;color:var(--rc)}
 .rz2003-fx svg{display:block;width:100%;height:auto;overflow:visible}
 .rz2003-fx .lbl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.4rem;margin-top:.2rem;text-align:center;color:var(--ink)}
@@ -1288,7 +1305,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
 .rz2003-cd.none{border-top:1px solid var(--line);padding:.55rem 0;margin:0}.rz2003-cd.none + .rz2003-cd:not(.none){margin-top:1.4rem}.rz2003-cd.none .hd{margin:0}.rz2003-cd.none h2{color:var(--ink-3);font-size:1.02rem;font-weight:600}
 .rz2003-lib{margin-left:.9rem;font-weight:600;text-decoration:none;color:var(--accent)}.rz2003-lib[data-lib=trade]{color:light-dark(#0B6672,#63CBD3)}.rz2003-lib[data-lib=cost]{color:light-dark(#8A4A14,#E9AA74)}.rz2003-lib:hover{text-decoration:underline}
 .rz2003-cd > .hd + .rz2003-sgh{border-top:0;padding-top:0;margin-top:.1rem}.rz2003-cd h2{font-size:1.3rem}
-@media (min-width:961px){.rz2003-cd[id^=sec-]{scroll-margin-top:calc(var(--rz2003-bar-h,5.2rem) + var(--rz2003-tick-h,0px) + 3.2rem)}}
+@media (min-width:961px){.rz2003-cd[id^=sec-],.rz2003-sec[id^=sec-],.rz2003-tools[id^=sec-]{scroll-margin-top:calc(var(--rz2003-bar-h,5.2rem) + var(--rz2003-tick-h,0px) + 3.2rem)}}
 .rz2003-sgh.top{border-top:2px solid var(--c);font-size:1.05rem}.rz2003-lz:empty{display:none}.rz2003-cd.bare{border:0;padding:0}.rz2003-cd + .rz2003-cdsrc{margin:.9rem 0 1.8rem}.rz2003-lz{margin-top:.6rem}.rz2003-cd > .rz2003-pmore{margin-top:.9rem}
 .rz2003-glance.nl{margin-bottom:.4rem}.rz2003-glance .go{display:flex;flex-direction:column;justify-content:center;gap:.25rem;padding:.85rem 1rem;border:1px dashed var(--line);border-radius:8px;text-decoration:none;color:var(--accent)}.rz2003-glance .go b{font:700 .95rem/1.3 var(--f-body)}.rz2003-glance .go small{margin:0;line-height:1.5}.rz2003-glance .go:hover{border-color:var(--accent)}
 .rz2003-blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:0 0 2.4rem}.rz2003-blocks > div{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:1rem 1.15rem 1.05rem;background:var(--surface)}
